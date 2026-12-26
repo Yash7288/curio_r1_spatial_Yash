@@ -1,0 +1,11 @@
+# Rules for this project
+- Track 3 (Spatial). Only edit round1/track3_spatial/ and tests/ unless I ask.
+- Read docs/interface_contract.md before writing code.
+- Never read layouts/. It is the hidden map.
+- Work on one part at a time. Stop after each part and wait for me.
+- Plain Python dictionaries. No new libraries except pytest.
+- One record per doorway: unknown, open or blocked, with full history and step numbers.
+- Match objects by label, colour, room and distance. Never trust det_id across frames.
+- Never hardcode answers from observations.jsonl.
+- Short functions I can explain line by line.
+- Don't commit or push until I say so. Never squash or rewrite history.
