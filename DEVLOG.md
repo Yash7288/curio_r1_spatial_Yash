@@ -4,10 +4,13 @@
 - Did: set up the repo and pushed the kit. Read the task and reading list, and picked Spatial.
   Wrote down my first decisions, my AI use so far and the rules for my agent. No code yet.
 - Broke / got stuck on: the push failed with a 403 because my Mac was signed in to a different
-  GitHub account. Switching to SSH fixed it. 
+  GitHub account. Switching to SSH fixed it.
 - Next: build rooms and doors, then objects.
 
 ## 2026-12-27
-- Did: Part 2 done. The map shows 15 objects instead of 14, because the red cup is counted twice after it moves from R4 to R3. Part 3 should fix this.
-- Broke / got stuck on:
-- Next:
+- Did: finished part 1 (rooms and doors), part 2 (objects) and part 3 (missing and moved objects).
+  34 tests pass and 5 of the 8 demos run.
+- Broke / got stuck on: after part 2 the map had 15 objects instead of 14, because the red cup was
+  counted twice when it moved from R4 to R3. Part 3 fixed it by matching the new sighting to the
+  missing cup. The match is marked inferred, because it could be a different red cup.
+- Next: part 4 (query functions), then my own test scenarios, numbers and the ablation.
