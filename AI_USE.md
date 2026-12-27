@@ -1,36 +1,36 @@
-git commit -m "Record AI use so far"# AI use
+# AI use
 
-Track: 03 / Spatial. Last updated: 2026-12-26. No world model code has been written yet, so this
-covers planning and setup only.
+Track: 03 / Spatial. Last updated: 2026-12-27.
 
 | agent and model | what I used it for | which files / parts |
 |---|---|---|
-| Claude (Opus 5.6), Claude app | Explaining the task PDF, the reading list and the three tracks | None (understanding only) |
-| Claude (Opus 5.6), Claude app | Git and GitHub help: first commit, repo rename, fixing a push rejected because my Mac was signed in to a different GitHub account | `.gitignore`, repo setup |
-| Claude (Opus 5.6), Claude app | Running the smoke test and unfinished demos on its own copy, and reading the 23 observations to list what changes | `round1/track3_spatial/observations.jsonl` (read only) |
-| Claude (Opus 5.6), Claude app | Drafting a project README, not used yet | `README.md` (unchanged so far) |
-| Claude (Opus 5.6), Claude app | Drafting this file | `AI_USE.md` |
+| Claude Code (Opus 5.6) | Planning and writing the code, one part at a time | `starter/world_model.py`, `draw_map.py`, `PART*_PLAN.md` |
+| Claude Code (Opus 5.6) | Writing the tests, my 11 scenarios with their answers, the scoring and the ablation | `tests/`, `EVALUATION_PLAN.md` |
+| Claude app (Opus 5.6) | Explaining the task, the reading list and the results | None |
+| Claude app (Opus 5.6) | Drafting most of the prompts I gave Claude Code, and reviewing its plans | Part 1 to 4, map and evaluation prompts |
+| Claude app (Opus 5.6) | Testing my pushed code in a separate copy | Read only |
+| Claude app (Opus 5.6) | Git help, and drafting documents from what I told it | `CLAUDE.md`, `DECISIONS.md`, `DEVLOG.md`, this file |
 
 ## How I split the work before handing it to the agent
 
-So far I have used the agent to understand the task before any code is written. It recommended the
-Memory track. I chose Spatial instead because: TODO (my reason).
+I chose Spatial, although the agent recommended Memory, because I like mapping things. The build
+followed the four steps in the task PDF: rooms and doors, objects, uncertainty, then queries. After
+that came the map pictures and the evaluation.
 
-Build order proposed by the agent, which I have not confirmed yet:
-
-1. Rooms and connections
-2. Object matching
-3. Uncertainty and contradictions
-4. Queries and the map picture
+For parts 2 to 4 and the evaluation, the agent wrote a plan first and stopped. After each part I ran
+the tests and compared the output with what the observations should give. I made every commit myself.
 
 ## One thing the agent got wrong, and how I caught it
 
-Nothing in code yet, because there is no code. TODO: replace this with a real example from the build.
+- The Claude app gave me a commit command that left out the `tests/` folder, so the map tests were
+  not pushed. I noticed the file was missing and asked about it.
+- Claude Code's evaluation plan said the door status score would catch a doorway stored twice. It
+  did not: scenario 1 stored one twice and still scored 100%. The agent reported this itself.
 
 ## One part I wrote or rewrote fully myself, and why
 
-None yet. TODO
+None so far. The agents wrote the code. I made the choices, ran the checks and did the commits.
 
 ## Mock model
 
-Not applicable. I am doing the Spatial track, which needs no model.
+Not applicable. The Spatial track needs no model.

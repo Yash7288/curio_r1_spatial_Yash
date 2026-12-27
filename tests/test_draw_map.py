@@ -44,9 +44,20 @@ def test_visited_glimpse_is_not_drawn_twice():
 def test_moved_object_is_marked_in_its_old_room():
     start = [see(0, "A", CUP, TABLE), see(1, "A", TABLE)]
     missing = " ".join(text for text, _ in room_lines(replay(start), "A"))
-    assert "? cup_1 missing" in missing and "since step 1" in missing
+    assert "? cup_1" in missing and "missing since step 1" in missing
     world = replay(start + [see(2, "B", CUP, TABLE, move="E")])
     old_room = " ".join(text for text, _ in room_lines(world, "A"))
     assert "X cup_1 was here" in old_room
     assert "last seen step 0" in old_room and "now in B" in old_room
-    assert "cup_1" in [text for text, _ in room_lines(world, "B")]
+    assert "inferred" not in old_room  # it was seen there, so nothing was guessed
+    assert [text for text, _ in room_lines(world, "B")] == ["cup_1 (inferred 0.8)", "table_2"]
+
+
+def test_inferred_label_follows_the_identity():
+    steps = [see(0, "A", CUP, TABLE), see(1, "A", TABLE), see(2, "B", CUP, move="E"), see(3, "B")]
+    known = [text for text, _ in room_lines(replay(steps[:1]), "A")]
+    assert known == ["cup_1", "table_1"]
+    missing = [text for text, _ in room_lines(replay(steps), "B")]
+    assert missing == ["? cup_1 (inferred 0.8)", "   missing since step 3"]
+    moved_twice = replay(steps + [see(4, "D", CUP, move="N")])
+    assert [text for text, _ in room_lines(moved_twice, "D")] == ["cup_1 (inferred 0.64)"]

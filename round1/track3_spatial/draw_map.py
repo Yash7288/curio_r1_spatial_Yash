@@ -44,15 +44,23 @@ def unvisited_glimpses(world):
     return [g for g in world["glimpsed_rooms"].values() if g["visited_as"] is None]
 
 
+def display_name(record):
+    """The object's ID, plus how sure we are if its identity is only inferred."""
+    identity = record["identity"]
+    if identity["status"] != "inferred":
+        return record["id"]
+    return f"{record['id']} (inferred {round(identity['confidence'], 2)})"
+
+
 def room_lines(world, room):
     """(text, colour) for each line in a room: objects here, then missing and moved ones."""
     here, changed = [], []
     for record in world["objects"].values():
         if record["location"] == room and record["status"] == "contradicted":
-            changed += [(f"? {record['id']} missing", ORANGE),
-                        (f"   since step {missed_since(record)}", ORANGE)]
+            changed += [(f"? {display_name(record)}", ORANGE),
+                        (f"   missing since step {missed_since(record)}", ORANGE)]
         elif record["location"] == room:
-            here.append((record["id"], BLACK))
+            here.append((display_name(record), BLACK))
         elif last_step_in(record, room) is not None:
             changed += [(f"X {record['id']} was here,", ORANGE),
                         (f"   last seen step {last_step_in(record, room)},", ORANGE),
