@@ -8,6 +8,6 @@
 - Next: build rooms and doors, then objects.
 
 ## 2026-12-27
-- Did:
+- Did: Part 2 done. The map shows 15 objects instead of 14, because the red cup is counted twice after it moves from R4 to R3. Part 3 should fix this.
 - Broke / got stuck on:
 - Next:
