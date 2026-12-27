@@ -8,4 +8,4 @@
 - Match objects by label, colour, room and distance. Never trust det_id across frames.
 - Never hardcode answers from observations.jsonl.
 - Short functions I can explain line by line.
-- Don't commit or push until I say so. Never squash or rewrite history.
+- Never commit or push. I do that myself.
