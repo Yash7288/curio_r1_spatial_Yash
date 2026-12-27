@@ -1,0 +1,870 @@
+{
+  "colour_on": {
+    "groups": {
+      "supplied": {
+        "counts": {
+          "matching": [
+            0,
+            51
+          ],
+          "matching_repeats": [
+            0,
+            37
+          ],
+          "doors": [
+            33,
+            33
+          ],
+          "queries": [
+            18,
+            18
+          ]
+        },
+        "extra": {
+          "not_scored": 0,
+          "splits": 0,
+          "mix_ups": 0
+        }
+      },
+      "mine": {
+        "counts": {
+          "matching": [
+            5,
+            53
+          ],
+          "matching_repeats": [
+            3,
+            33
+          ],
+          "doors": [
+            55,
+            55
+          ],
+          "queries": [
+            28,
+            32
+          ]
+        },
+        "extra": {
+          "not_scored": 1,
+          "splits": 3,
+          "mix_ups": 2
+        }
+      }
+    },
+    "per_scenario": {
+      "01_noisy_positions": {
+        "matching": [
+          0,
+          5
+        ],
+        "matching_repeats": [
+          0,
+          3
+        ],
+        "doors": [
+          21,
+          21
+        ],
+        "queries": [
+          3,
+          4
+        ]
+      },
+      "02_missing_detections": {
+        "matching": [
+          0,
+          14
+        ],
+        "matching_repeats": [
+          0,
+          11
+        ],
+        "doors": [
+          0,
+          0
+        ],
+        "queries": [
+          4,
+          4
+        ]
+      },
+      "03_skipped_with_lookalike": {
+        "matching": [
+          2,
+          4
+        ],
+        "matching_repeats": [
+          1,
+          2
+        ],
+        "doors": [
+          0,
+          0
+        ],
+        "queries": [
+          2,
+          2
+        ]
+      },
+      "04_two_red_cups_one_moves": {
+        "matching": [
+          0,
+          11
+        ],
+        "matching_repeats": [
+          0,
+          8
+        ],
+        "doors": [
+          0,
+          0
+        ],
+        "queries": [
+          2,
+          2
+        ]
+      },
+      "05_two_red_cups_both_vanish": {
+        "matching": [
+          0,
+          2
+        ],
+        "matching_repeats": [
+          0,
+          0
+        ],
+        "doors": [
+          0,
+          0
+        ],
+        "queries": [
+          1,
+          1
+        ]
+      },
+      "06_door_changes_three_times": {
+        "matching": [
+          0,
+          0
+        ],
+        "matching_repeats": [
+          0,
+          0
+        ],
+        "doors": [
+          25,
+          25
+        ],
+        "queries": [
+          7,
+          7
+        ]
+      },
+      "07_move_within_room": {
+        "matching": [
+          1,
+          3
+        ],
+        "matching_repeats": [
+          1,
+          2
+        ],
+        "doors": [
+          0,
+          0
+        ],
+        "queries": [
+          0,
+          1
+        ]
+      },
+      "08_seen_before_missed": {
+        "matching": [
+          1,
+          3
+        ],
+        "matching_repeats": [
+          1,
+          2
+        ],
+        "doors": [
+          0,
+          0
+        ],
+        "queries": [
+          0,
+          1
+        ]
+      },
+      "09_cup_replaced_by_another_colour": {
+        "matching": [
+          0,
+          7
+        ],
+        "matching_repeats": [
+          0,
+          4
+        ],
+        "doors": [
+          0,
+          0
+        ],
+        "queries": [
+          2,
+          2
+        ]
+      },
+      "10_only_ever_half_hidden": {
+        "matching": [
+          1,
+          3
+        ],
+        "matching_repeats": [
+          0,
+          1
+        ],
+        "doors": [
+          0,
+          0
+        ],
+        "queries": [
+          1,
+          2
+        ]
+      },
+      "11_unexplored_and_locked": {
+        "matching": [
+          0,
+          1
+        ],
+        "matching_repeats": [
+          0,
+          0
+        ],
+        "doors": [
+          9,
+          9
+        ],
+        "queries": [
+          6,
+          6
+        ]
+      },
+      "supplied": {
+        "matching": [
+          0,
+          51
+        ],
+        "matching_repeats": [
+          0,
+          37
+        ],
+        "doors": [
+          33,
+          33
+        ],
+        "queries": [
+          18,
+          18
+        ]
+      }
+    },
+    "failures": [
+      {
+        "key": "colour on | 01_noisy_positions | after step 4, connection_between('A', 'C')",
+        "input": "after step 4, connection_between('A', 'C')",
+        "output": {
+          "status": "unknown",
+          "link": "unknown",
+          "history": [],
+          "reason": "No doorway joining A and C has been seen."
+        },
+        "expected": {
+          "status": "unknown",
+          "link": "inferred"
+        },
+        "cause": "_find_facing_doorway joins two unwalked doorways only if the rooms are within MATCH_TOLERANCE_M (1.0 m) of where they should be. The noisy pose put C 1.11 m off, so one doorway was stored as two records until it was walked at step 5."
+      },
+      {
+        "key": "colour on | 03_skipped_with_lookalike | step 2, detection d0, really blue vase 2",
+        "input": "step 2, detection d0, really blue vase 2",
+        "output": "vase_1 (mix-up)",
+        "expected": "a new ID",
+        "cause": "The camera skipped vase 1 at step 1, and _record_misses treats one skipped frame as proof that it left. _could_have_moved then accepted the lookalike in B, because it had the same label and colour and was the only candidate."
+      },
+      {
+        "key": "colour on | 03_skipped_with_lookalike | step 3, detection d0, really blue vase 1",
+        "input": "step 3, detection d0, really blue vase 1",
+        "output": "vase_2 (split)",
+        "expected": "vase_1",
+        "cause": "This follows from the mix-up at step 2. vase_1 was now recorded in B, and _could_match needs the same room, so the real vase 1 in A matched nothing and got a new ID."
+      },
+      {
+        "key": "colour on | 07_move_within_room | step 2, detection d0, really blue book",
+        "input": "step 2, detection d0, really blue book",
+        "output": "book_2 (split)",
+        "expected": "book_1",
+        "cause": "Known limit. The book moved 1.5 m, more than OBJECT_MATCH_M (0.5 m), so _could_match rejected it. _could_have_moved only accepts objects missing from a different room, so it got a new ID."
+      },
+      {
+        "key": "colour on | 07_move_within_room | after step 3, last_seen('book', color='blue')",
+        "input": "after step 3, last_seen('book', color='blue')",
+        "output": {
+          "status": "known",
+          "id": "book_2",
+          "room": "A",
+          "step": 3,
+          "confidence": 0.9,
+          "identity": {
+            "status": "known",
+            "confidence": 1.0,
+            "source": 2
+          },
+          "other_matches": [
+            {
+              "status": "contradicted",
+              "id": "book_1",
+              "room": "A",
+              "step": 0,
+              "confidence": 0.9,
+              "identity": {
+                "status": "known",
+                "confidence": 1.0,
+                "source": 0
+              }
+            }
+          ]
+        },
+        "expected": {
+          "status": "known",
+          "room": "A",
+          "step": 3,
+          "other_matches": []
+        },
+        "cause": "This follows from the split at step 2. The room and step are right, but the old record book_1 is still on the map, so it is listed as a second book."
+      },
+      {
+        "key": "colour on | 08_seen_before_missed | step 1, detection d0, really red cup",
+        "input": "step 1, detection d0, really red cup",
+        "output": "cup_2 (split)",
+        "expected": "cup_1",
+        "cause": "Known limit. _could_have_moved only accepts objects already marked contradicted. A had not been rechecked, so cup_1 was still known there and the cup in B got a new ID."
+      },
+      {
+        "key": "colour on | 08_seen_before_missed | after step 3, last_seen('cup', color='red')",
+        "input": "after step 3, last_seen('cup', color='red')",
+        "output": {
+          "status": "known",
+          "id": "cup_2",
+          "room": "B",
+          "step": 3,
+          "confidence": 0.9,
+          "identity": {
+            "status": "known",
+            "confidence": 1.0,
+            "source": 1
+          },
+          "other_matches": [
+            {
+              "status": "contradicted",
+              "id": "cup_1",
+              "room": "A",
+              "step": 0,
+              "confidence": 0.9,
+              "identity": {
+                "status": "known",
+                "confidence": 1.0,
+                "source": 0
+              }
+            }
+          ]
+        },
+        "expected": {
+          "status": "known",
+          "room": "B",
+          "step": 3,
+          "other_matches": []
+        },
+        "cause": "This follows from the split at step 1. cup_1 was missed at step 2, but two existing records are never merged, so it is listed as a second cup."
+      },
+      {
+        "key": "colour on | 10_only_ever_half_hidden | step 4, detection d0, really plain cup",
+        "input": "step 4, detection d0, really plain cup",
+        "output": "cup_1 (mix-up)",
+        "expected": "a new ID",
+        "cause": "_could_have_moved compares colours that are both None. For the hidden cup None means never seen, and for the new cup it means none reported, but the rule treats them as the same colour."
+      },
+      {
+        "key": "colour on | 10_only_ever_half_hidden | after step 4, last_seen('cup')",
+        "input": "after step 4, last_seen('cup')",
+        "output": {
+          "status": "known",
+          "id": "cup_1",
+          "room": "B",
+          "step": 4,
+          "confidence": 0.9,
+          "identity": {
+            "status": "inferred",
+            "source": 4,
+            "confidence": 0.5
+          },
+          "other_matches": []
+        },
+        "expected": {
+          "room": "B",
+          "step": 4,
+          "other_matches": [
+            {
+              "status": "contradicted",
+              "room": "A",
+              "step": 1
+            }
+          ]
+        },
+        "cause": "This follows from the mix-up at step 4. Both cups share the record cup_1, so the hidden cup last seen in A is no longer listed."
+      }
+    ]
+  },
+  "colour_off": {
+    "groups": {
+      "supplied": {
+        "counts": {
+          "matching": [
+            0,
+            51
+          ],
+          "matching_repeats": [
+            0,
+            37
+          ],
+          "doors": [
+            33,
+            33
+          ],
+          "queries": [
+            18,
+            18
+          ]
+        },
+        "extra": {
+          "not_scored": 0,
+          "splits": 0,
+          "mix_ups": 0
+        }
+      },
+      "mine": {
+        "counts": {
+          "matching": [
+            7,
+            53
+          ],
+          "matching_repeats": [
+            4,
+            33
+          ],
+          "doors": [
+            55,
+            55
+          ],
+          "queries": [
+            28,
+            32
+          ]
+        },
+        "extra": {
+          "not_scored": 1,
+          "splits": 4,
+          "mix_ups": 3
+        }
+      }
+    },
+    "per_scenario": {
+      "01_noisy_positions": {
+        "matching": [
+          0,
+          5
+        ],
+        "matching_repeats": [
+          0,
+          3
+        ],
+        "doors": [
+          21,
+          21
+        ],
+        "queries": [
+          3,
+          4
+        ]
+      },
+      "02_missing_detections": {
+        "matching": [
+          0,
+          14
+        ],
+        "matching_repeats": [
+          0,
+          11
+        ],
+        "doors": [
+          0,
+          0
+        ],
+        "queries": [
+          4,
+          4
+        ]
+      },
+      "03_skipped_with_lookalike": {
+        "matching": [
+          2,
+          4
+        ],
+        "matching_repeats": [
+          1,
+          2
+        ],
+        "doors": [
+          0,
+          0
+        ],
+        "queries": [
+          2,
+          2
+        ]
+      },
+      "04_two_red_cups_one_moves": {
+        "matching": [
+          0,
+          11
+        ],
+        "matching_repeats": [
+          0,
+          8
+        ],
+        "doors": [
+          0,
+          0
+        ],
+        "queries": [
+          2,
+          2
+        ]
+      },
+      "05_two_red_cups_both_vanish": {
+        "matching": [
+          0,
+          2
+        ],
+        "matching_repeats": [
+          0,
+          0
+        ],
+        "doors": [
+          0,
+          0
+        ],
+        "queries": [
+          1,
+          1
+        ]
+      },
+      "06_door_changes_three_times": {
+        "matching": [
+          0,
+          0
+        ],
+        "matching_repeats": [
+          0,
+          0
+        ],
+        "doors": [
+          25,
+          25
+        ],
+        "queries": [
+          7,
+          7
+        ]
+      },
+      "07_move_within_room": {
+        "matching": [
+          1,
+          3
+        ],
+        "matching_repeats": [
+          1,
+          2
+        ],
+        "doors": [
+          0,
+          0
+        ],
+        "queries": [
+          0,
+          1
+        ]
+      },
+      "08_seen_before_missed": {
+        "matching": [
+          1,
+          3
+        ],
+        "matching_repeats": [
+          1,
+          2
+        ],
+        "doors": [
+          0,
+          0
+        ],
+        "queries": [
+          0,
+          1
+        ]
+      },
+      "09_cup_replaced_by_another_colour": {
+        "matching": [
+          2,
+          7
+        ],
+        "matching_repeats": [
+          1,
+          4
+        ],
+        "doors": [
+          0,
+          0
+        ],
+        "queries": [
+          2,
+          2
+        ]
+      },
+      "10_only_ever_half_hidden": {
+        "matching": [
+          1,
+          3
+        ],
+        "matching_repeats": [
+          0,
+          1
+        ],
+        "doors": [
+          0,
+          0
+        ],
+        "queries": [
+          1,
+          2
+        ]
+      },
+      "11_unexplored_and_locked": {
+        "matching": [
+          0,
+          1
+        ],
+        "matching_repeats": [
+          0,
+          0
+        ],
+        "doors": [
+          9,
+          9
+        ],
+        "queries": [
+          6,
+          6
+        ]
+      },
+      "supplied": {
+        "matching": [
+          0,
+          51
+        ],
+        "matching_repeats": [
+          0,
+          37
+        ],
+        "doors": [
+          33,
+          33
+        ],
+        "queries": [
+          18,
+          18
+        ]
+      }
+    },
+    "failures": [
+      {
+        "key": "colour off | 01_noisy_positions | after step 4, connection_between('A', 'C')",
+        "input": "after step 4, connection_between('A', 'C')",
+        "output": {
+          "status": "unknown",
+          "link": "unknown",
+          "history": [],
+          "reason": "No doorway joining A and C has been seen."
+        },
+        "expected": {
+          "status": "unknown",
+          "link": "inferred"
+        },
+        "cause": "_find_facing_doorway joins two unwalked doorways only if the rooms are within MATCH_TOLERANCE_M (1.0 m) of where they should be. The noisy pose put C 1.11 m off, so one doorway was stored as two records until it was walked at step 5."
+      },
+      {
+        "key": "colour off | 03_skipped_with_lookalike | step 2, detection d0, really blue vase 2",
+        "input": "step 2, detection d0, really blue vase 2",
+        "output": "vase_1 (mix-up)",
+        "expected": "a new ID",
+        "cause": "The camera skipped vase 1 at step 1, and _record_misses treats one skipped frame as proof that it left. _could_have_moved then accepted the lookalike in B, because it had the same label and colour and was the only candidate."
+      },
+      {
+        "key": "colour off | 03_skipped_with_lookalike | step 3, detection d0, really blue vase 1",
+        "input": "step 3, detection d0, really blue vase 1",
+        "output": "vase_2 (split)",
+        "expected": "vase_1",
+        "cause": "This follows from the mix-up at step 2. vase_1 was now recorded in B, and _could_match needs the same room, so the real vase 1 in A matched nothing and got a new ID."
+      },
+      {
+        "key": "colour off | 07_move_within_room | step 2, detection d0, really blue book",
+        "input": "step 2, detection d0, really blue book",
+        "output": "book_2 (split)",
+        "expected": "book_1",
+        "cause": "Known limit. The book moved 1.5 m, more than OBJECT_MATCH_M (0.5 m), so _could_match rejected it. _could_have_moved only accepts objects missing from a different room, so it got a new ID."
+      },
+      {
+        "key": "colour off | 07_move_within_room | after step 3, last_seen('book', color='blue')",
+        "input": "after step 3, last_seen('book', color='blue')",
+        "output": {
+          "status": "known",
+          "id": "book_2",
+          "room": "A",
+          "step": 3,
+          "confidence": 0.9,
+          "identity": {
+            "status": "known",
+            "confidence": 1.0,
+            "source": 2
+          },
+          "other_matches": [
+            {
+              "status": "contradicted",
+              "id": "book_1",
+              "room": "A",
+              "step": 0,
+              "confidence": 0.9,
+              "identity": {
+                "status": "known",
+                "confidence": 1.0,
+                "source": 0
+              }
+            }
+          ]
+        },
+        "expected": {
+          "status": "known",
+          "room": "A",
+          "step": 3,
+          "other_matches": []
+        },
+        "cause": "This follows from the split at step 2. The room and step are right, but the old record book_1 is still on the map, so it is listed as a second book."
+      },
+      {
+        "key": "colour off | 08_seen_before_missed | step 1, detection d0, really red cup",
+        "input": "step 1, detection d0, really red cup",
+        "output": "cup_2 (split)",
+        "expected": "cup_1",
+        "cause": "Known limit. _could_have_moved only accepts objects already marked contradicted. A had not been rechecked, so cup_1 was still known there and the cup in B got a new ID."
+      },
+      {
+        "key": "colour off | 08_seen_before_missed | after step 3, last_seen('cup', color='red')",
+        "input": "after step 3, last_seen('cup', color='red')",
+        "output": {
+          "status": "known",
+          "id": "cup_2",
+          "room": "B",
+          "step": 3,
+          "confidence": 0.9,
+          "identity": {
+            "status": "known",
+            "confidence": 1.0,
+            "source": 1
+          },
+          "other_matches": [
+            {
+              "status": "contradicted",
+              "id": "cup_1",
+              "room": "A",
+              "step": 0,
+              "confidence": 0.9,
+              "identity": {
+                "status": "known",
+                "confidence": 1.0,
+                "source": 0
+              }
+            }
+          ]
+        },
+        "expected": {
+          "status": "known",
+          "room": "B",
+          "step": 3,
+          "other_matches": []
+        },
+        "cause": "This follows from the split at step 1. cup_1 was missed at step 2, but two existing records are never merged, so it is listed as a second cup."
+      },
+      {
+        "key": "colour off | 09_cup_replaced_by_another_colour | step 2, detection d0, really blue cup",
+        "input": "step 2, detection d0, really blue cup",
+        "output": "cup_1 (mix-up)",
+        "expected": "a new ID",
+        "cause": "Caused by the ablation. Without colour, _could_match sees a cup 0.1 m from where the red one was, in the same room, and accepts it as cup_1."
+      },
+      {
+        "key": "colour off | 09_cup_replaced_by_another_colour | step 3, detection d0, really red cup",
+        "input": "step 3, detection d0, really red cup",
+        "output": "cup_2 (split)",
+        "expected": "cup_1",
+        "cause": "This follows from the mix-up at step 2. cup_1 was now the blue cup and was never missed, so no missing cup was available to match and the red cup got a new ID."
+      },
+      {
+        "key": "colour off | 10_only_ever_half_hidden | step 4, detection d0, really plain cup",
+        "input": "step 4, detection d0, really plain cup",
+        "output": "cup_1 (mix-up)",
+        "expected": "a new ID",
+        "cause": "_could_have_moved compares colours that are both None. For the hidden cup None means never seen, and for the new cup it means none reported, but the rule treats them as the same colour."
+      },
+      {
+        "key": "colour off | 10_only_ever_half_hidden | after step 4, last_seen('cup')",
+        "input": "after step 4, last_seen('cup')",
+        "output": {
+          "status": "known",
+          "id": "cup_1",
+          "room": "B",
+          "step": 4,
+          "confidence": 0.9,
+          "identity": {
+            "status": "inferred",
+            "source": 4,
+            "confidence": 0.5
+          },
+          "other_matches": []
+        },
+        "expected": {
+          "room": "B",
+          "step": 4,
+          "other_matches": [
+            {
+              "status": "contradicted",
+              "room": "A",
+              "step": 1
+            }
+          ]
+        },
+        "cause": "This follows from the mix-up at step 4. Both cups share the record cup_1, so the hidden cup last seen in A is no longer listed."
+      }
+    ]
+  }
+}
