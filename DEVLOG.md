@@ -15,4 +15,6 @@
   missing cup. The match is marked inferred, because it could be a different red cup.
 - Later the same day: finished part 4 (query functions). 54 tests pass and all 8 demos run. Planning it
   showed that connection_between(R2, R2) wrongly returned a door, so the agent fixed that.
-- Next: map pictures, then my own test scenarios, numbers and the ablation.
+- At night: drew the first and final maps, then ran 11 scenarios of my own. No matching errors on the
+  supplied data (0/51), 5/53 on mine. Turning colour off raised that to 7/53. 65 tests pass.
+- Next: write-up, README, setup file, logs and submission.
