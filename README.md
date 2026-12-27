@@ -1,52 +1,87 @@
-# Curio recruitment kit
+# Curio Round 1: Spatial World Model
 
-Everything you need for Round 1. Needs Python 3.10+ and Pillow only. The tasks PDF has the full brief.
+**Track:** 03 / Spatial
+**Author:** Yash Maheshwari
+
+A world model for a simulated house robot. It replays 23 partial observations and builds a map of
+rooms, doorways and objects. It keeps what is known, unknown, inferred and contradicted separate,
+and keeps the old evidence when something changes.
+
+![Final map](round1/track3_spatial/outputs/map_final.png)
+
+The rooms look slightly crooked because the robot's position readings are noisy.
+
+## Setup
+
+Built with Python 3.10.18. Needs Python 3.10 or newer. From the repository root:
 
 ```bash
-python -m pip install -r requirements.txt   # Pillow; add networkx yourself if you want it
-python smoke_test.py                         # checks the kit runs on your machine
-python run_agent.py --agent example_agents/keyboard_agent.py   # play the practice house yourself
-python run_agent.py --agent example_agents/random_agent.py     # a random baseline
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt pytest
+python smoke_test.py
 ```
 
-## What is here
-| path | for |
+## Run
+
+Demos, from the track folder:
+
+```bash
+cd round1/track3_spatial
+python starter/run_demos.py    # writes outputs/demo_*.json
+python draw_map.py             # writes outputs/map_first_10.png and map_final.png
+cd ../..
+```
+
+Tests and numbers, from the repository root:
+
+```bash
+python -m pytest tests -q
+python tests/evaluate.py       # accuracy, ablation and every failure
+```
+
+## Results
+
+All 8 required demos run.
+
+| measure | supplied data | my 11 scenarios | mine, colour matching off |
+|---|---|---|---|
+| Object-matching error rate | 0/51 | 5/53 (9.4%) | 7/53 (13.2%) |
+| Door status accuracy | 33/33 | 55/55 | 55/55 |
+| Query accuracy | 18/18 | 28/32 (87.5%) | 28/32 (87.5%) |
+
+I built my scenarios to break the model, so these are not real-world error rates.
+
+## Where things are
+
+| path | what it is |
 |---|---|
-| `docs/interface_contract.md` | The formats every component shares. **Read this first.** |
-| `round1/track1_memory/` | `prior_experiences.json`, two current-run logs, `test_situations.json`, `starter/` |
-| `round1/track2_decision/` | `scenarios.json` (7 required + 4 stretch), `prior_experiences.json`, `starter/` |
-| `round1/track3_spatial/` | `observations.jsonl` (23 observations from a hidden house) + images, `starter/` |
-| `round1/common/` | Standard demo output format used by every `starter/run_demos.py` |
-| `curio_env/` | The simulated house world and fake vision. Optional in Round 1, handy for extra tests. |
-| `layouts/practice.json` | A practice house for the simulator. |
-| `run_agent.py` | Runs any agent and writes `runs/<name>/log.jsonl`, images and evidence. |
-| `AI_USE_TEMPLATE.md`, `DEVLOG_TEMPLATE.md`, `DECISIONS_TEMPLATE.md`, `agent/` | Templates for the Round 1 submission. |
+| `round1/track3_spatial/starter/world_model.py` | The world model |
+| `round1/track3_spatial/draw_map.py` | Draws the map pictures |
+| `round1/track3_spatial/outputs/` | Demo files and maps |
+| `round1/track3_spatial/*_PLAN.md` | The agent's plans, approved before building |
+| `tests/` | Tests, my scenarios and `evaluate.py` |
+| `writeup.md` | Design, results, ablation and failures |
+| `DECISIONS.md`, `DEVLOG.md`, `AI_USE.md` | Decisions, daily log and AI use |
+| `CLAUDE.md`, `agent/` | Agent rules, setup and raw logs |
+| `docs/KIT_README.md` | The kit's original README |
 
-**Don't read `layouts/*.json` from your agent.** That is the hidden map. Your agent may only use what
-`env.reset()`, `env.step()` and `FakeVision.detect()` return.
+The Memory and Decision folders are the supplied kit files, unchanged.
 
-## Round 1 starters
-```bash
-cd round1/track1_memory && python starter/run_demos.py    # writes outputs/demo_*.json
-```
-Every demo starts as `not_implemented`. Make them all `ok`.
+## Interface changes
 
-## Round 1 submission checklist
-AI use is required. Submit one GitHub repository named `curio_r1_<track>_<yourname>` with its full
-commit history. The tasks PDF (pages 09-11) explains each item.
+Nothing was renamed or removed. I added fields:
 
-- [ ] Code, inputs and `outputs/demo_*.json`
-- [ ] `tests/`: your own scenarios and the script that computes your numbers
-- [ ] `README.md` with run commands and a link to your screen recording
-- [ ] `writeup.md` or `writeup.pdf`: design, results, ablation, three failures, what next
-- [ ] `DEVLOG.md` and `DECISIONS.md`
-- [ ] `agent/SETUP.md`, `agent/logs/`, and the agent's instruction and config files
-- [ ] `AI_USE.md`
+- `get_map()` returns `rooms`, `doorways`, `objects` and `glimpsed_rooms`.
+- Objects also have `identity` (is it the same object as before?) and `possible_matches`.
 
-## Track 3 data, quick look
-```python
-import json
-obs = [json.loads(l) for l in open("round1/track3_spatial/observations.jsonl")]
-print(obs[0]["location_id"], obs[0]["pose"], [d["label"] for d in obs[0]["detections"]])
-```
-Things change during the sequence. Notice them.
+## Known limits
+
+- An object that moves more than 0.5 m inside one room is counted as a new object.
+- An object seen in its new room before it is missed from the old one is counted twice.
+- A lookalike can take the ID of an object the camera skipped for one frame.
+- `RETURN` moves are not recorded as evidence that a door is open.
+
+## Not included
+
+- Screen recording. The raw agent logs are in `agent/logs/`.
