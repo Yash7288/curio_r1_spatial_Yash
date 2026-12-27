@@ -16,6 +16,8 @@ OFFSET = {"N": (0, 1), "E": (1, 0), "S": (0, -1), "W": (-1, 0)}
 ROOM_SIZE_M = 4.0  # every room is 4 m x 4 m (CELL_M in curio_env/env.py)
 MATCH_TOLERANCE_M = 1.0  # how far noisy odometry may be from the expected spot
 OBJECT_MATCH_M = 0.5  # how far apart two sightings of one object may be
+MOVED_WITH_COLOUR = 0.8  # confidence that it is the same object: label and colour agree
+MOVED_WITHOUT_COLOUR = 0.5  # only the label agrees, neither has a colour
 
 
 def to_world_xy(pose, bearing_deg, distance_m):
@@ -45,6 +47,7 @@ class WorldModel:
         self.rooms = {}  # room id -> {"xy", "times_observed", "first_seen_step", "last_seen_step"}
         self.doorways = {}  # doorway id -> one record, shared by the rooms on both sides
         self.objects = {}  # object id -> one record per real object
+        self.glimpsed_rooms = {}  # glimpse id -> a room seen through a doorway
         self.current_room = None
         self.snapshots = {}  # step -> copy of get_map(), handy for before/after demos
 
@@ -57,6 +60,8 @@ class WorldModel:
         for direction in exit_directions(observation):
             self._see_doorway(room, direction, step)
         self._update_objects(observation, step)
+        self._update_glimpses(observation, step)
+        self._resolve_glimpses()
         self.current_room = room
 
     def get_spatial_context(self, location):
@@ -66,7 +71,7 @@ class WorldModel:
     def get_map(self):
         """A copy, so callers cannot change our beliefs by accident."""
         world = copy.deepcopy({"rooms": self.rooms, "doorways": self.doorways,
-                               "objects": self.objects})
+                               "objects": self.objects, "glimpsed_rooms": self.glimpsed_rooms})
         for record in world["objects"].values():
             room_x, room_y = self.rooms[record["location"]]["xy"]
             record["xy"] = [room_x + record["offset"][0], room_y + record["offset"][1]]
@@ -76,7 +81,8 @@ class WorldModel:
     def _update_room(self, room, pose, step):
         """Remember the room and average its position, because odometry is noisy."""
         if room not in self.rooms:
-            self.rooms[room] = {"xy": [0.0, 0.0], "times_observed": 0, "first_seen_step": step}
+            self.rooms[room] = {"xy": [0.0, 0.0], "times_observed": 0, "first_seen_step": step,
+                                "status": "known"}
         record = self.rooms[room]
         record["times_observed"] += 1
         record["last_seen_step"] = step
@@ -152,20 +158,24 @@ class WorldModel:
 
     # ---------------------------------------------------------- objects
     def _update_objects(self, observation, step):
-        """First give every detection a permanent ID, then translate the relations."""
+        """Give every detection a permanent ID, record what was seen, then what was missed."""
         room = observation["location_id"]
         detections = observation.get("detections", [])
         offsets = {d["det_id"]: room_offset(observation["pose"], d) for d in detections}
         ids = self._match_detections(room, detections, offsets)
+        moved, unsure = self._match_moved(room, detections, ids)
+        ids.update(moved)
         for detection in detections:
             det_id = detection["det_id"]
             if det_id not in ids:
                 ids[det_id] = self._new_object(room, detection, offsets[det_id], step)
+                self.objects[ids[det_id]]["possible_matches"] = unsure.get(det_id, [])
         for detection in detections:
             det_id = detection["det_id"]
             relations = self._translate_relations(detection, ids)
             self._record_sighting(self.objects[ids[det_id]], room, detection,
                                   offsets[det_id], relations, step)
+        self._record_misses(room, step)
 
     def _match_detections(self, room, detections, offsets):
         """Pair detections with known objects, closest first. Returns det_id -> object id."""
@@ -199,7 +209,8 @@ class WorldModel:
             "id": object_id, "label": label, "location": room, "offset": offset,
             "state": {"partially_visible": False, "attributes": {}}, "relations": [],
             "confidence": 0.0, "first_seen_step": step, "last_seen_step": step,
-            "status": "known", "history": []}
+            "status": "known", "possible_matches": [],
+            "identity": {"status": "known", "confidence": 1.0, "source": step}, "history": []}
         return object_id
 
     def _translate_relations(self, detection, ids):
@@ -210,17 +221,114 @@ class WorldModel:
     def _record_sighting(self, record, room, detection, offset, relations, step):
         """Update the belief. A hidden object keeps the colour and relations we already knew."""
         hidden = detection["partially_visible"]
+        move = self._record_move(record, room, step) if record["location"] != room else {}
+        record["status"] = "known"
         record["offset"] = offset
         record["state"]["partially_visible"] = hidden
         record["state"]["attributes"].update(detection["attributes"])
         if not hidden:
+            ended = [old for old in record["relations"] if old not in relations]
+            self._end_relations(record, ended, step)
             record["relations"] = relations
         record["confidence"] = detection["confidence"]
         record["last_seen_step"] = step
         record["history"].append({
-            "step": step, "room": room, "offset": offset, "partially_visible": hidden,
-            "attributes": dict(detection["attributes"]), "relations": relations,
-            "confidence": detection["confidence"]})
+            "step": step, "event": "seen", "room": room, "offset": offset,
+            "partially_visible": hidden, "attributes": dict(detection["attributes"]),
+            "relations": relations, "confidence": detection["confidence"], **move})
+
+    # ---------------------------------------------------------- missing and moved objects
+    def _match_moved(self, room, detections, ids):
+        """Match leftover detections to missing objects, but only when there is one choice.
+
+        Returns (det_id -> object id, det_id -> object ids we could not choose between).
+        """
+        options = {}
+        for detection in detections:
+            fits = [record["id"] for record in self.objects.values()
+                    if self._could_have_moved(record, room, detection)]
+            if detection["det_id"] not in ids and fits:
+                options[detection["det_id"]] = fits
+        wanted = [object_id for fits in options.values() for object_id in fits]
+        moved = {det_id: fits[0] for det_id, fits in options.items()
+                 if len(fits) == 1 and wanted.count(fits[0]) == 1}
+        unsure = {det_id: fits for det_id, fits in options.items() if det_id not in moved}
+        return moved, unsure
+
+    def _could_have_moved(self, record, room, detection):
+        """Missing from another room, fully visible here, same label and same colour."""
+        same_colour = (record["state"]["attributes"].get("color")
+                       == detection["attributes"].get("color"))
+        return (record["status"] == "contradicted" and record["location"] != room
+                and not detection["partially_visible"]
+                and record["label"] == detection["label"] and same_colour)
+
+    def _record_move(self, record, room, step):
+        """Change the room. We see the object, but that it is the same one is a guess."""
+        has_colour = "color" in record["state"]["attributes"]
+        confidence = MOVED_WITH_COLOUR if has_colour else MOVED_WITHOUT_COLOUR
+        old_room = record["location"]
+        record["location"] = room
+        record["identity"] = {"status": "inferred", "source": step,
+                              "confidence": record["identity"]["confidence"] * confidence}
+        return {"event": "moved", "from_room": old_room, "to_room": room,
+                "status": "inferred", "match_confidence": confidence}
+
+    def _record_misses(self, room, step):
+        """Known objects of this room that were not seen: keep them, but doubt their place."""
+        for record in self.objects.values():
+            if record["location"] != room or record["last_seen_step"] == step:
+                continue
+            record["status"] = "contradicted"
+            record["history"].append({"step": step, "event": "missed", "room": room})
+            self._end_relations(record, record["relations"], step)
+            for other in self.objects.values():
+                ended = [r for r in other["relations"] if r["target"] == record["id"]]
+                self._end_relations(other, ended, step)
+
+    def _end_relations(self, record, ended, step):
+        """Take relations out of the current belief and log when they ended."""
+        if ended:
+            record["relations"] = [r for r in record["relations"] if r not in ended]
+            record["history"].append({"step": step, "event": "relations_ended",
+                                      "relations": ended})
+
+    # ---------------------------------------------------------- glimpsed rooms
+    def _update_glimpses(self, observation, step):
+        """Remember rooms seen through a doorway that we have not visited."""
+        room = observation["location_id"]
+        glimpses = (observation["last_outcome"] or {}).get("glimpses", {})
+        for direction, labels in glimpses.items():
+            if len(self._see_doorway(room, direction, step)["sides"]) == 2:
+                continue  # we have already visited the room behind it
+            x, y = self.rooms[room]["xy"]
+            dx, dy = OFFSET[direction]
+            glimpse = self._find_glimpse([x + dx * ROOM_SIZE_M, y + dy * ROOM_SIZE_M])
+            glimpse["labels"] = labels
+            if [room, direction] not in glimpse["seen_through"]:
+                glimpse["seen_through"].append([room, direction])
+            glimpse["history"].append({"step": step, "room": room, "direction": direction,
+                                       "labels": labels})
+
+    def _find_glimpse(self, xy):
+        """The glimpsed room at this estimated position, or a new record for it."""
+        for glimpse in self.glimpsed_rooms.values():
+            if math.dist(xy, glimpse["xy"]) <= MATCH_TOLERANCE_M:
+                return glimpse
+        glimpse = {"id": f"glimpse_{len(self.glimpsed_rooms) + 1}", "status": "inferred",
+                   "xy": xy, "seen_through": [], "labels": [], "visited_as": None, "history": []}
+        self.glimpsed_rooms[glimpse["id"]] = glimpse
+        return glimpse
+
+    def _resolve_glimpses(self):
+        """Once a doorway shows which room is behind it, link the glimpse to that room."""
+        for glimpse in self.glimpsed_rooms.values():
+            for room, direction in glimpse["seen_through"]:
+                doorway = self._find_doorway(room, direction)
+                behind = [r for r in doorway["sides"] if r != room] if doorway else []
+                if behind:
+                    glimpse["visited_as"] = behind[0]
+                    glimpse["status"] = "known"
 
     # ---------------------------------------------------------- reasoning queries
     def relation_between(self, obj_a, obj_b):
