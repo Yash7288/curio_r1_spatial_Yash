@@ -1,7 +1,20 @@
 {
   "demo": "2_relation",
   "input": "cup vs saucer, after obs 0-9",
-  "output": null,
-  "status": "not_implemented",
+  "output": {
+    "status": "known",
+    "relations": [
+      {
+        "subject": "saucer_1",
+        "type": "next_to",
+        "target": "cup_1",
+        "when": "current",
+        "first_seen_step": 6,
+        "last_seen_step": 7,
+        "ended_step": null
+      }
+    ]
+  },
+  "status": "ok",
   "note": ""
 }

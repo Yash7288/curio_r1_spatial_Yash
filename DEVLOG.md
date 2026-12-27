@@ -13,4 +13,6 @@
 - Broke / got stuck on: after part 2 the map had 15 objects instead of 14, because the red cup was
   counted twice when it moved from R4 to R3. Part 3 fixed it by matching the new sighting to the
   missing cup. The match is marked inferred, because it could be a different red cup.
-- Next: part 4 (query functions), then my own test scenarios, numbers and the ablation.
+- Later the same day: finished part 4 (query functions). 54 tests pass and all 8 demos run. Planning it
+  showed that connection_between(R2, R2) wrongly returned a door, so the agent fixed that.
+- Next: map pictures, then my own test scenarios, numbers and the ablation.

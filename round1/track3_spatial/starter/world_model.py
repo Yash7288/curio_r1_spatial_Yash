@@ -12,6 +12,7 @@ import math
 
 HEADING_DEG = {"N": 90.0, "E": 0.0, "S": -90.0, "W": 180.0}
 OPPOSITE = {"N": "S", "S": "N", "E": "W", "W": "E"}
+DIRECTION_NAME = {"N": "north", "E": "east", "S": "south", "W": "west"}
 OFFSET = {"N": (0, 1), "E": (1, 0), "S": (0, -1), "W": (-1, 0)}
 ROOM_SIZE_M = 4.0  # every room is 4 m x 4 m (CELL_M in curio_env/env.py)
 MATCH_TOLERANCE_M = 1.0  # how far noisy odometry may be from the expected spot
@@ -66,7 +67,28 @@ class WorldModel:
 
     def get_spatial_context(self, location):
         """-> neighbours (with status), objects here, relations, unknown exits"""
-        raise NotImplementedError
+        context = {"status": "unknown", "location": location, "neighbours": [], "objects": [],
+                   "missing_objects": [], "relations": [], "unknown_exits": []}
+        if location not in self.rooms:
+            context["reason"] = f"{location} has not been visited."
+            return context
+        context["status"] = "known"
+        context["neighbours"] = [self._neighbour(location, doorway)
+                                 for doorway in self.doorways.values()
+                                 if location in doorway["sides"]]
+        context["unknown_exits"] = [n["direction"] for n in context["neighbours"]
+                                    if n["status"] == "unknown"]
+        for record in self.objects.values():
+            if record["location"] == location:
+                missing = record["status"] == "contradicted"
+                context["missing_objects" if missing else "objects"].append(
+                    {"id": record["id"], "label": record["label"],
+                     "attributes": dict(record["state"]["attributes"]),
+                     "last_seen_step": record["last_seen_step"],
+                     "confidence": record["confidence"]})
+                context["relations"] += [{"subject": record["id"], **relation}
+                                         for relation in record["relations"]]
+        return context
 
     def get_map(self):
         """A copy, so callers cannot change our beliefs by accident."""
@@ -332,21 +354,53 @@ class WorldModel:
 
     # ---------------------------------------------------------- reasoning queries
     def relation_between(self, obj_a, obj_b):
-        raise NotImplementedError
+        """Current and past relations between two objects, given as IDs or labels."""
+        for name in (obj_a, obj_b):
+            if not self._find_objects(name):
+                return {"status": "unknown", "relations": [], "reason": f"{name} is not on the map."}
+        found = {}
+        for a in self._find_objects(obj_a):
+            for b in self._find_objects(obj_b):
+                for relation in self._relations_from(a, b) + self._relations_from(b, a):
+                    ends = (relation["subject"], relation["target"])
+                    if relation["type"] == "next_to":
+                        ends = tuple(sorted(ends))  # the same both ways, so list it once
+                    key = (relation["type"], ends)
+                    if key not in found or relation["when"] == "current":
+                        found[key] = relation
+        if not found:
+            return {"status": "unknown", "relations": [],
+                    "reason": f"No relation between {obj_a} and {obj_b} has been seen."}
+        return {"status": "known", "relations": list(found.values())}
 
     def connection_between(self, room_a, room_b):
         """The doorway joining two rooms, or "unknown" if we have not found one."""
         for doorway in self.doorways.values():
-            if room_a in doorway["sides"] and room_b in doorway["sides"]:
+            if room_a != room_b and room_a in doorway["sides"] and room_b in doorway["sides"]:
                 return copy.deepcopy(doorway)
-        return {"status": "unknown", "link": "unknown", "history": []}
+        return {"status": "unknown", "link": "unknown", "history": [],
+                "reason": f"No doorway joining {room_a} and {room_b} has been seen."}
 
     def reachable_rooms(self, start):
         """Rooms reachable using connections known to be open."""
-        raise NotImplementedError
+        if start not in self.rooms:
+            return {"status": "unknown", "start": start, "rooms": [],
+                    "reason": f"{start} has not been visited."}
+        rooms = [room for room in self._open_routes(start) if room != start]
+        return {"status": "known", "start": start, "rooms": rooms}
 
     def shortest_known_route(self, room_a, room_b):
-        raise NotImplementedError
+        """The route with the fewest doorways, using only doorways known to be open."""
+        answer = {"status": "unknown", "route": None, "doorways": [], "moves": None}
+        for room in (room_a, room_b):
+            if room not in self.rooms:
+                return {**answer, "reason": f"{room} has not been visited."}
+        route = self._open_routes(room_a).get(room_b)
+        if route is None:
+            return {**answer, "reason": f"No route from {room_a} to {room_b} uses only "
+                                        "doorways known to be open."}
+        doorways = [self.connection_between(a, b)["id"] for a, b in zip(route, route[1:])]
+        return {"status": "known", "route": route, "doorways": doorways, "moves": len(doorways)}
 
     def unverified_connections(self):
         """Doorways seen but never walked through."""
@@ -355,8 +409,137 @@ class WorldModel:
 
     def last_seen(self, label, **attributes):
         """-> where an object was last observed, when, and with what confidence"""
-        raise NotImplementedError
+        matches, unsure = [], []
+        for record in self._find_objects(label):
+            known = record["state"]["attributes"]
+            if all(known.get(name) == value for name, value in attributes.items()):
+                matches.append(record)
+            elif all(known.get(name) in (None, value) for name, value in attributes.items()):
+                unsure.append(record["id"])
+        if matches:
+            matches.sort(key=lambda record: record["last_seen_step"], reverse=True)
+            answers = [self._sighting(record) for record in matches]
+            return {**answers[0], "other_matches": answers[1:]}
+        reason = f"No matching {label} has been seen."
+        if unsure:
+            reason += f" Not enough is known about {', '.join(unsure)} to say."
+        return {"status": "unknown", "id": None, "room": None, "step": None, "confidence": None,
+                "identity": None, "other_matches": [], "reason": reason}
 
     def promising_unexplored(self):
         """Unexplored places worth a visit, each with a reason (curiosity hook)."""
-        raise NotImplementedError
+        if self.current_room is None:
+            return {"status": "unknown", "places": [], "blocked": [],
+                    "reason": "Nothing has been observed yet."}
+        places, blocked = [], []
+        for place in self._unexplored_places():
+            all_blocked = all(d["status"] == "blocked" for d in place["doorways"])
+            (blocked if all_blocked else places).append(self._describe_place(place))
+        places.sort(key=lambda p: (not p["glimpsed"], p["moves"] is None, p["moves"] or 0))
+        reason = None
+        if not places and blocked:
+            reason = "The only unexplored places are behind blocked doorways."
+        elif not places:
+            reason = "Every doorway seen leads to a room already visited."
+        return {"status": "known", "places": places, "blocked": blocked, "reason": reason}
+
+    # ---------------------------------------------------------- query helpers
+    def _open_routes(self, start):
+        """Breadth-first search. Returns room -> shortest route to it through open doorways."""
+        routes = {start: [start]}
+        queue = [start]
+        while queue:
+            room = queue.pop(0)
+            for doorway in self.doorways.values():
+                if doorway["status"] != "open" or room not in doorway["sides"]:
+                    continue
+                for other in doorway["sides"]:
+                    if other not in routes:
+                        routes[other] = routes[room] + [other]
+                        queue.append(other)
+        return routes
+
+    def _find_objects(self, name):
+        """The object with this ID, or every object with this label."""
+        if name in self.objects:
+            return [self.objects[name]]
+        return [record for record in self.objects.values() if record["label"] == name]
+
+    def _relations_from(self, subject, target):
+        """Every relation the subject has had to the target, now or in the past."""
+        seen, ended = {}, {}  # relation type -> steps
+        for entry in subject["history"]:
+            steps = ended if entry["event"] == "relations_ended" else seen
+            for relation in entry.get("relations", []):
+                if relation["target"] == target["id"]:
+                    steps.setdefault(relation["type"], []).append(entry["step"])
+        answers = []
+        for kind, steps in seen.items():
+            current = {"type": kind, "target": target["id"]} in subject["relations"]
+            answers.append({"subject": subject["id"], "type": kind, "target": target["id"],
+                            "when": "current" if current else "past",
+                            "first_seen_step": steps[0], "last_seen_step": steps[-1],
+                            "ended_step": None if current else ended.get(kind, [None])[-1]})
+        return answers
+
+    def _sighting(self, record):
+        """Where and when one object was last seen, and how sure we are."""
+        return {"status": record["status"], "id": record["id"], "room": record["location"],
+                "step": record["last_seen_step"], "confidence": record["confidence"],
+                "identity": dict(record["identity"])}
+
+    def _glimpse_through(self, room, direction):
+        """The glimpse seen through this doorway, or None."""
+        for glimpse in self.glimpsed_rooms.values():
+            if [room, direction] in glimpse["seen_through"]:
+                return glimpse
+        return None
+
+    def _neighbour(self, room, doorway):
+        """What we know about the other side of one doorway."""
+        direction = doorway["sides"][room]
+        behind = [other for other in doorway["sides"] if other != room]
+        glimpse = self._glimpse_through(room, direction)
+        return {"direction": direction, "room": behind[0] if behind else None,
+                "status": doorway["status"], "link": doorway["link"], "doorway": doorway["id"],
+                "glimpsed": list(glimpse["labels"]) if glimpse else []}
+
+    def _unexplored_places(self):
+        """Unvisited rooms, each with the doorways that lead to it."""
+        places = {}
+        for doorway in self.doorways.values():
+            if len(doorway["sides"]) == 2:
+                continue  # we have visited both sides
+            room, direction = next(iter(doorway["sides"].items()))
+            glimpse = self._glimpse_through(room, direction)
+            if glimpse and glimpse["visited_as"]:
+                continue
+            place_id = glimpse["id"] if glimpse else doorway["id"]
+            place = places.setdefault(place_id, {"id": place_id, "doorways": [],
+                                                 "glimpse": glimpse})
+            place["doorways"].append(doorway)
+        return list(places.values())
+
+    def _describe_place(self, place):
+        """Add how far away the place is and why it is worth a visit."""
+        glimpse = place["glimpse"]
+        labels = list(glimpse["labels"]) if glimpse else []
+        if glimpse:
+            look = glimpse["history"][-1]
+            reason = (f"Not visited. Saw {', '.join(labels) or 'no large objects'} through the "
+                      f"{DIRECTION_NAME[look['direction']]} doorway of {look['room']} "
+                      f"at step {look['step']}.")
+        else:
+            room, direction = next(iter(place["doorways"][0]["sides"].items()))
+            reason = (f"Not visited. We have not looked through the "
+                      f"{DIRECTION_NAME[direction]} doorway of {room}.")
+        routes = self._open_routes(self.current_room)
+        usable = [d for d in place["doorways"] if d["status"] != "blocked"]
+        distances = [len(routes[room]) for d in usable for room in d["sides"] if room in routes]
+        if not usable:
+            reason += " Every doorway to it is blocked."
+        elif not distances:
+            reason += " No open route to it is known."
+        return {"id": place["id"], "doorways": [d["id"] for d in place["doorways"]],
+                "glimpsed": labels, "moves": min(distances) if distances else None,
+                "reason": reason}
