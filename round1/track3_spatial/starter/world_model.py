@@ -7,9 +7,14 @@ Store each object with separate identity, location, state and relations, e.g.
      "relations": [("next_to", "saucer_B")], "last_seen_step": 7,
      "status": "known", "history": [...]}
 """
+import copy
 import math
 
 HEADING_DEG = {"N": 90.0, "E": 0.0, "S": -90.0, "W": 180.0}
+OPPOSITE = {"N": "S", "S": "N", "E": "W", "W": "E"}
+OFFSET = {"N": (0, 1), "E": (1, 0), "S": (0, -1), "W": (-1, 0)}
+ROOM_SIZE_M = 4.0  # every room is 4 m x 4 m (CELL_M in curio_env/env.py)
+MATCH_TOLERANCE_M = 1.0  # how far noisy odometry may be from the expected spot
 
 
 def to_world_xy(pose, bearing_deg, distance_m):
@@ -18,27 +23,129 @@ def to_world_xy(pose, bearing_deg, distance_m):
     return pose["x"] + distance_m * math.cos(a), pose["y"] + distance_m * math.sin(a)
 
 
+def step_of(observation):
+    """The simulator calls the step number "step"; the Round 1 file calls it "t"."""
+    return observation["step"] if "step" in observation else observation["t"]
+
+
+def exit_directions(observation):
+    """The simulator sends exits as dictionaries; the Round 1 file sends plain letters."""
+    return [e["direction"] if isinstance(e, dict) else e for e in observation["exits"]]
+
+
 class WorldModel:
     def __init__(self):
+        self.rooms = {}  # room id -> {"xy", "times_observed", "first_seen_step", "last_seen_step"}
+        self.doorways = {}  # doorway id -> one record, shared by the rooms on both sides
+        self.current_room = None
         self.snapshots = {}  # step -> copy of get_map(), handy for before/after demos
 
     # ---------------------------------------------------------- Round 2 API
     def update_world_model(self, observation):
-        raise NotImplementedError("update_world_model")
+        step = step_of(observation)
+        room = observation["location_id"]
+        self._update_room(room, observation["pose"], step)
+        self._update_from_move(observation, step)
+        for direction in exit_directions(observation):
+            self._see_doorway(room, direction, step)
+        self.current_room = room
 
     def get_spatial_context(self, location):
         """-> neighbours (with status), objects here, relations, unknown exits"""
         raise NotImplementedError
 
     def get_map(self):
-        raise NotImplementedError
+        """A copy, so callers cannot change our beliefs by accident."""
+        return copy.deepcopy({"rooms": self.rooms, "doorways": self.doorways})
+
+    # ---------------------------------------------------------- rooms and doorways
+    def _update_room(self, room, pose, step):
+        """Remember the room and average its position, because odometry is noisy."""
+        if room not in self.rooms:
+            self.rooms[room] = {"xy": [0.0, 0.0], "times_observed": 0, "first_seen_step": step}
+        record = self.rooms[room]
+        record["times_observed"] += 1
+        record["last_seen_step"] = step
+        n = record["times_observed"]
+        x, y = record["xy"]
+        record["xy"] = [x + (pose["x"] - x) / n, y + (pose["y"] - y) / n]
+
+    def _update_from_move(self, observation, step):
+        """A walk proves a doorway open. A lock proves it blocked. Nothing else changes it."""
+        action = observation["last_action"] or {}
+        outcome = observation["last_outcome"] or {}
+        if action.get("action") != "MOVE_TO_ADJACENT_LOCATION" or self.current_room is None:
+            return
+        room, direction = self.current_room, action.get("direction")
+        if outcome.get("status") == "success":
+            self._record_walk(room, direction, observation["location_id"], step)
+        elif outcome.get("reason") == "door_locked":
+            doorway = self._see_doorway(room, direction, step)
+            self._set_status(doorway, "blocked", "door_locked", room, step)
+
+    def _record_walk(self, from_room, direction, to_room, step):
+        """Walking through also proves which two rooms the doorway joins."""
+        doorway = self._see_doorway(from_room, direction, step)
+        duplicate = self._find_doorway(to_room, OPPOSITE[direction])
+        if duplicate is not None and duplicate is not doorway:
+            doorway["history"] = sorted(doorway["history"] + duplicate["history"],
+                                        key=lambda entry: entry["step"])
+            del self.doorways[duplicate["id"]]
+        doorway["sides"] = {from_room: direction, to_room: OPPOSITE[direction]}
+        doorway["link"] = "known"
+        self._set_status(doorway, "open", "walked", from_room, step)
+
+    def _see_doorway(self, room, direction, step):
+        """Return the record for this doorway, making one only if it is new."""
+        doorway = self._find_doorway(room, direction)
+        if doorway is not None:
+            return doorway
+        doorway = self._find_facing_doorway(room, direction)
+        if doorway is not None:
+            doorway["sides"][room] = direction
+            doorway["link"] = "inferred"
+        else:
+            doorway = {"id": f"{room}:{direction}", "sides": {room: direction},
+                       "link": "unknown", "status": "unknown", "history": []}
+            self.doorways[doorway["id"]] = doorway
+        self._set_status(doorway, doorway["status"], "seen", room, step)
+        return doorway
+
+    def _find_doorway(self, room, direction):
+        for doorway in self.doorways.values():
+            if doorway["sides"].get(room) == direction:
+                return doorway
+        return None
+
+    def _find_facing_doorway(self, room, direction):
+        """An unlinked doorway, one room away, that points back at this one."""
+        x, y = self.rooms[room]["xy"]
+        dx, dy = OFFSET[direction]
+        expected = (x + dx * ROOM_SIZE_M, y + dy * ROOM_SIZE_M)
+        for doorway in self.doorways.values():
+            if doorway["link"] != "unknown":
+                continue
+            other, other_direction = next(iter(doorway["sides"].items()))
+            close = math.dist(expected, self.rooms[other]["xy"]) <= MATCH_TOLERANCE_M
+            if close and other_direction == OPPOSITE[direction]:
+                return doorway
+        return None
+
+    def _set_status(self, doorway, status, event, room, step):
+        """Change the current belief and keep every earlier one in the history."""
+        doorway["status"] = status
+        doorway["history"].append({"step": step, "status": status, "event": event, "room": room})
 
     # ---------------------------------------------------------- reasoning queries
     def relation_between(self, obj_a, obj_b):
         raise NotImplementedError
 
     def connection_between(self, room_a, room_b):
-        raise NotImplementedError
+        """The doorway joining two rooms, or "unknown" if we have not found one."""
+        for doorway in self.doorways.values():
+            if room_a in doorway["sides"] and room_b in doorway["sides"]:
+                return copy.deepcopy(doorway)
+        return {"status": "unknown", "link": "unknown", "history": []}
 
     def reachable_rooms(self, start):
         """Rooms reachable using connections known to be open."""
@@ -49,7 +156,8 @@ class WorldModel:
 
     def unverified_connections(self):
         """Doorways seen but never walked through."""
-        raise NotImplementedError
+        return [copy.deepcopy(doorway) for doorway in self.doorways.values()
+                if not any(entry["event"] == "walked" for entry in doorway["history"])]
 
     def last_seen(self, label, **attributes):
         """-> where an object was last observed, when, and with what confidence"""
