@@ -1,0 +1,29 @@
+{
+  "checks": "A cup whose colour was never seen is not matched to a cup that has no colour.",
+  "harder_than_kit": "The kit has no partially visible objects. This is the gap I reported in Part 3, so I expect a failure.",
+  "story": [
+    "0-1: in A, a half-hidden cup. Its colour cannot be seen.",
+    "2: walk E to B, empty",
+    "3: walk W to A, the hidden cup is gone",
+    "4: walk E to B, a different cup, fully visible, with no colour reported"
+  ],
+  "observations": [
+    {"t": 0, "location_id": "A", "pose": {"x": 0, "y": 0, "heading": "N"}, "exits": ["E", "N"], "last_action": null, "last_outcome": null, "detections": [{"det_id": "d0", "label": "cup", "confidence": 0.45, "bearing_deg": -45.0, "distance_m": 1.41, "partially_visible": true, "attributes": {}, "relations": []}]},
+    {"t": 1, "location_id": "A", "pose": {"x": 0, "y": 0, "heading": "N"}, "exits": ["E", "N"], "last_action": {"action": "EXPLORE"}, "last_outcome": {"status": "success", "glimpses": {"E": [], "N": []}}, "detections": [{"det_id": "d0", "label": "cup", "confidence": 0.45, "bearing_deg": -45.0, "distance_m": 1.41, "partially_visible": true, "attributes": {}, "relations": []}]},
+    {"t": 2, "location_id": "B", "pose": {"x": 4, "y": 0, "heading": "E"}, "exits": ["N", "W"], "last_action": {"action": "MOVE_TO_ADJACENT_LOCATION", "direction": "E"}, "last_outcome": {"status": "success"}, "detections": []},
+    {"t": 3, "location_id": "A", "pose": {"x": 0, "y": 0, "heading": "W"}, "exits": ["E", "N"], "last_action": {"action": "MOVE_TO_ADJACENT_LOCATION", "direction": "W"}, "last_outcome": {"status": "success"}, "detections": []},
+    {"t": 4, "location_id": "B", "pose": {"x": 4, "y": 0, "heading": "E"}, "exits": ["N", "W"], "last_action": {"action": "MOVE_TO_ADJACENT_LOCATION", "direction": "E"}, "last_outcome": {"status": "success"}, "detections": [{"det_id": "d0", "label": "cup", "confidence": 0.9, "bearing_deg": 90.0, "distance_m": 1.0, "partially_visible": false, "attributes": {}, "relations": []}]}
+  ],
+  "true_objects": {
+    "0": {"d0": "hidden cup"},
+    "1": {"d0": "hidden cup"},
+    "2": {},
+    "3": {},
+    "4": {"d0": "plain cup"}
+  },
+  "doors": [],
+  "queries": [
+    {"after_step": 1, "function": "last_seen", "args": ["cup"], "kwargs": {"color": "red"}, "expected": {"status": "unknown", "room": null}},
+    {"after_step": 4, "function": "last_seen", "args": ["cup"], "kwargs": {}, "expected": {"room": "B", "step": 4, "other_matches": [{"status": "contradicted", "room": "A", "step": 1}]}}
+  ]
+}

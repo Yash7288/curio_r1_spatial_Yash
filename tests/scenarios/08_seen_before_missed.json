@@ -1,0 +1,26 @@
+{
+  "checks": "An object found in its new room before its old room is rechecked is still one object.",
+  "harder_than_kit": "In the kit the cup is missed first. This is a known limit, so I expect a failure.",
+  "story": [
+    "0: in A, a red cup. It is moved to B as we leave.",
+    "1: walk E to B, the red cup",
+    "2: walk W to A, no cup",
+    "3: walk E to B, the red cup"
+  ],
+  "observations": [
+    {"t": 0, "location_id": "A", "pose": {"x": 0, "y": 0, "heading": "N"}, "exits": ["E", "N"], "last_action": null, "last_outcome": null, "detections": [{"det_id": "d0", "label": "cup", "confidence": 0.9, "bearing_deg": 0.0, "distance_m": 1.0, "partially_visible": false, "attributes": {"color": "red"}, "relations": []}]},
+    {"t": 1, "location_id": "B", "pose": {"x": 4, "y": 0, "heading": "E"}, "exits": ["N", "W"], "last_action": {"action": "MOVE_TO_ADJACENT_LOCATION", "direction": "E"}, "last_outcome": {"status": "success"}, "detections": [{"det_id": "d0", "label": "cup", "confidence": 0.9, "bearing_deg": 63.4, "distance_m": 1.12, "partially_visible": false, "attributes": {"color": "red"}, "relations": []}]},
+    {"t": 2, "location_id": "A", "pose": {"x": 0, "y": 0, "heading": "W"}, "exits": ["E", "N"], "last_action": {"action": "MOVE_TO_ADJACENT_LOCATION", "direction": "W"}, "last_outcome": {"status": "success"}, "detections": []},
+    {"t": 3, "location_id": "B", "pose": {"x": 4, "y": 0, "heading": "E"}, "exits": ["N", "W"], "last_action": {"action": "MOVE_TO_ADJACENT_LOCATION", "direction": "E"}, "last_outcome": {"status": "success"}, "detections": [{"det_id": "d0", "label": "cup", "confidence": 0.9, "bearing_deg": 63.4, "distance_m": 1.12, "partially_visible": false, "attributes": {"color": "red"}, "relations": []}]}
+  ],
+  "true_objects": {
+    "0": {"d0": "red cup"},
+    "1": {"d0": "red cup"},
+    "2": {},
+    "3": {"d0": "red cup"}
+  },
+  "doors": [],
+  "queries": [
+    {"after_step": 3, "function": "last_seen", "args": ["cup"], "kwargs": {"color": "red"}, "expected": {"status": "known", "room": "B", "step": 3, "other_matches": []}}
+  ]
+}

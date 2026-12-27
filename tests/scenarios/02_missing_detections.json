@@ -1,0 +1,38 @@
+{
+  "checks": "An object the camera skips for some frames keeps its ID when it is seen again.",
+  "harder_than_kit": "The kit never skips an object that is still there.",
+  "story": [
+    "0: in A, a blue vase on a table, and a clock",
+    "1: the vase is skipped",
+    "2: the vase and the clock are skipped",
+    "3: all three seen",
+    "4: walk E to B, empty",
+    "5: walk W to A, the clock is skipped",
+    "6: all three seen. Nothing ever moved."
+  ],
+  "observations": [
+    {"t": 0, "location_id": "A", "pose": {"x": 0, "y": 0, "heading": "N"}, "exits": ["E", "N"], "last_action": null, "last_outcome": null, "detections": [{"det_id": "d0", "label": "vase", "confidence": 0.9, "bearing_deg": -45.0, "distance_m": 1.41, "partially_visible": false, "attributes": {"color": "blue"}, "relations": [{"type": "on", "target": "d2"}]}, {"det_id": "d1", "label": "clock", "confidence": 0.9, "bearing_deg": 45.0, "distance_m": 1.41, "partially_visible": false, "attributes": {}, "relations": []}, {"det_id": "d2", "label": "table", "confidence": 0.9, "bearing_deg": -39.8, "distance_m": 1.56, "partially_visible": false, "attributes": {}, "relations": []}]},
+    {"t": 1, "location_id": "A", "pose": {"x": 0, "y": 0, "heading": "N"}, "exits": ["E", "N"], "last_action": {"action": "EXPLORE"}, "last_outcome": {"status": "success", "glimpses": {"E": [], "N": []}}, "detections": [{"det_id": "d1", "label": "clock", "confidence": 0.9, "bearing_deg": 45.0, "distance_m": 1.41, "partially_visible": false, "attributes": {}, "relations": []}, {"det_id": "d2", "label": "table", "confidence": 0.9, "bearing_deg": -39.8, "distance_m": 1.56, "partially_visible": false, "attributes": {}, "relations": []}]},
+    {"t": 2, "location_id": "A", "pose": {"x": 0, "y": 0, "heading": "N"}, "exits": ["E", "N"], "last_action": {"action": "EXPLORE"}, "last_outcome": {"status": "success", "glimpses": {"E": [], "N": []}}, "detections": [{"det_id": "d2", "label": "table", "confidence": 0.9, "bearing_deg": -39.8, "distance_m": 1.56, "partially_visible": false, "attributes": {}, "relations": []}]},
+    {"t": 3, "location_id": "A", "pose": {"x": 0, "y": 0, "heading": "N"}, "exits": ["E", "N"], "last_action": {"action": "EXPLORE"}, "last_outcome": {"status": "success", "glimpses": {"E": [], "N": []}}, "detections": [{"det_id": "d0", "label": "vase", "confidence": 0.9, "bearing_deg": -45.0, "distance_m": 1.41, "partially_visible": false, "attributes": {"color": "blue"}, "relations": [{"type": "on", "target": "d2"}]}, {"det_id": "d1", "label": "clock", "confidence": 0.9, "bearing_deg": 45.0, "distance_m": 1.41, "partially_visible": false, "attributes": {}, "relations": []}, {"det_id": "d2", "label": "table", "confidence": 0.9, "bearing_deg": -39.8, "distance_m": 1.56, "partially_visible": false, "attributes": {}, "relations": []}]},
+    {"t": 4, "location_id": "B", "pose": {"x": 4, "y": 0, "heading": "E"}, "exits": ["N", "W"], "last_action": {"action": "MOVE_TO_ADJACENT_LOCATION", "direction": "E"}, "last_outcome": {"status": "success"}, "detections": []},
+    {"t": 5, "location_id": "A", "pose": {"x": 0, "y": 0, "heading": "W"}, "exits": ["E", "N"], "last_action": {"action": "MOVE_TO_ADJACENT_LOCATION", "direction": "W"}, "last_outcome": {"status": "success"}, "detections": [{"det_id": "d0", "label": "vase", "confidence": 0.9, "bearing_deg": -135.0, "distance_m": 1.41, "partially_visible": false, "attributes": {"color": "blue"}, "relations": [{"type": "on", "target": "d2"}]}, {"det_id": "d2", "label": "table", "confidence": 0.9, "bearing_deg": -129.8, "distance_m": 1.56, "partially_visible": false, "attributes": {}, "relations": []}]},
+    {"t": 6, "location_id": "A", "pose": {"x": 0, "y": 0, "heading": "N"}, "exits": ["E", "N"], "last_action": {"action": "EXPLORE"}, "last_outcome": {"status": "success", "glimpses": {"E": [], "N": []}}, "detections": [{"det_id": "d0", "label": "vase", "confidence": 0.9, "bearing_deg": -45.0, "distance_m": 1.41, "partially_visible": false, "attributes": {"color": "blue"}, "relations": [{"type": "on", "target": "d2"}]}, {"det_id": "d1", "label": "clock", "confidence": 0.9, "bearing_deg": 45.0, "distance_m": 1.41, "partially_visible": false, "attributes": {}, "relations": []}, {"det_id": "d2", "label": "table", "confidence": 0.9, "bearing_deg": -39.8, "distance_m": 1.56, "partially_visible": false, "attributes": {}, "relations": []}]}
+  ],
+  "true_objects": {
+    "0": {"d0": "blue vase", "d1": "clock", "d2": "table"},
+    "1": {"d1": "clock", "d2": "table"},
+    "2": {"d2": "table"},
+    "3": {"d0": "blue vase", "d1": "clock", "d2": "table"},
+    "4": {},
+    "5": {"d0": "blue vase", "d2": "table"},
+    "6": {"d0": "blue vase", "d1": "clock", "d2": "table"}
+  },
+  "doors": [],
+  "queries": [
+    {"after_step": 2, "function": "last_seen", "args": ["vase"], "kwargs": {}, "expected": {"room": "A", "step": 0}},
+    {"after_step": 6, "function": "last_seen", "args": ["clock"], "kwargs": {}, "expected": {"status": "known", "room": "A", "step": 6, "other_matches": []}},
+    {"after_step": 6, "function": "get_spatial_context", "args": ["A"], "kwargs": {}, "expected": {"status": "known", "objects": [{"label": "vase"}, {"label": "clock"}, {"label": "table"}], "missing_objects": []}},
+    {"after_step": 6, "function": "relation_between", "args": ["vase", "table"], "kwargs": {}, "expected": {"status": "known", "relations": [{"type": "on", "when": "current", "last_seen_step": 6}]}}
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "checks": "Two identical cups are told apart by position, and only the one that left is matched as moved.",
+  "harder_than_kit": "The kit has one cup. These two are 0.3 m apart and swap det_ids.",
+  "story": [
+    "0: in A, red cups 1 and 2 on a table, 0.3 m apart",
+    "1: the same, with det_ids swapped",
+    "2: walk E to B, empty",
+    "3: walk W to A, only cup 1, seen 0.1 m off",
+    "4: walk E to B, cup 2 is there now",
+    "5: walk W to A, cup 1"
+  ],
+  "observations": [
+    {"t": 0, "location_id": "A", "pose": {"x": 0, "y": 0, "heading": "N"}, "exits": ["E", "N"], "last_action": null, "last_outcome": null, "detections": [{"det_id": "d0", "label": "cup", "confidence": 0.9, "bearing_deg": 0.0, "distance_m": 1.0, "partially_visible": false, "attributes": {"color": "red"}, "relations": [{"type": "on", "target": "d2"}]}, {"det_id": "d1", "label": "cup", "confidence": 0.9, "bearing_deg": -16.7, "distance_m": 1.04, "partially_visible": false, "attributes": {"color": "red"}, "relations": [{"type": "on", "target": "d2"}]}, {"det_id": "d2", "label": "table", "confidence": 0.9, "bearing_deg": -4.8, "distance_m": 1.2, "partially_visible": false, "attributes": {}, "relations": []}]},
+    {"t": 1, "location_id": "A", "pose": {"x": 0, "y": 0, "heading": "N"}, "exits": ["E", "N"], "last_action": {"action": "EXPLORE"}, "last_outcome": {"status": "success", "glimpses": {"E": [], "N": []}}, "detections": [{"det_id": "d0", "label": "cup", "confidence": 0.9, "bearing_deg": -16.7, "distance_m": 1.04, "partially_visible": false, "attributes": {"color": "red"}, "relations": [{"type": "on", "target": "d2"}]}, {"det_id": "d1", "label": "cup", "confidence": 0.9, "bearing_deg": 0.0, "distance_m": 1.0, "partially_visible": false, "attributes": {"color": "red"}, "relations": [{"type": "on", "target": "d2"}]}, {"det_id": "d2", "label": "table", "confidence": 0.9, "bearing_deg": -4.8, "distance_m": 1.2, "partially_visible": false, "attributes": {}, "relations": []}]},
+    {"t": 2, "location_id": "B", "pose": {"x": 4, "y": 0, "heading": "E"}, "exits": ["N", "W"], "last_action": {"action": "MOVE_TO_ADJACENT_LOCATION", "direction": "E"}, "last_outcome": {"status": "success"}, "detections": []},
+    {"t": 3, "location_id": "A", "pose": {"x": 0, "y": 0, "heading": "W"}, "exits": ["E", "N"], "last_action": {"action": "MOVE_TO_ADJACENT_LOCATION", "direction": "W"}, "last_outcome": {"status": "success"}, "detections": [{"det_id": "d0", "label": "cup", "confidence": 0.9, "bearing_deg": -95.7, "distance_m": 1.0, "partially_visible": false, "attributes": {"color": "red"}, "relations": [{"type": "on", "target": "d2"}]}, {"det_id": "d2", "label": "table", "confidence": 0.9, "bearing_deg": -94.8, "distance_m": 1.2, "partially_visible": false, "attributes": {}, "relations": []}]},
+    {"t": 4, "location_id": "B", "pose": {"x": 4, "y": 0, "heading": "E"}, "exits": ["N", "W"], "last_action": {"action": "MOVE_TO_ADJACENT_LOCATION", "direction": "E"}, "last_outcome": {"status": "success"}, "detections": [{"det_id": "d0", "label": "cup", "confidence": 0.9, "bearing_deg": 0.0, "distance_m": 1.0, "partially_visible": false, "attributes": {"color": "red"}, "relations": []}]},
+    {"t": 5, "location_id": "A", "pose": {"x": 0, "y": 0, "heading": "W"}, "exits": ["E", "N"], "last_action": {"action": "MOVE_TO_ADJACENT_LOCATION", "direction": "W"}, "last_outcome": {"status": "success"}, "detections": [{"det_id": "d0", "label": "cup", "confidence": 0.9, "bearing_deg": -90.0, "distance_m": 1.0, "partially_visible": false, "attributes": {"color": "red"}, "relations": [{"type": "on", "target": "d2"}]}, {"det_id": "d2", "label": "table", "confidence": 0.9, "bearing_deg": -94.8, "distance_m": 1.2, "partially_visible": false, "attributes": {}, "relations": []}]}
+  ],
+  "true_objects": {
+    "0": {"d0": "red cup 1", "d1": "red cup 2", "d2": "table"},
+    "1": {"d0": "red cup 2", "d1": "red cup 1", "d2": "table"},
+    "2": {},
+    "3": {"d0": "red cup 1", "d2": "table"},
+    "4": {"d0": "red cup 2"},
+    "5": {"d0": "red cup 1", "d2": "table"}
+  },
+  "doors": [],
+  "queries": [
+    {"after_step": 5, "function": "last_seen", "args": ["cup"], "kwargs": {"color": "red"}, "expected": {"room": "A", "step": 5, "other_matches": [{"room": "B", "step": 4}]}},
+    {"after_step": 5, "function": "relation_between", "args": ["cup", "table"], "kwargs": {}, "expected": {"status": "known", "relations": [{"type": "on", "when": "current"}, {"type": "on", "when": "past", "last_seen_step": 1}]}}
+  ]
+}

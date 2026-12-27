@@ -1,0 +1,70 @@
+{
+  "checks": "A doorway's status follows every change, seen from both sides, and routes follow the status.",
+  "harder_than_kit": "In the kit the only door that changes does so once.",
+  "story": [
+    "0: in A",
+    "1: walk E to B, so A-B is open",
+    "2: in B, W is locked",
+    "3: walk W to A, open again",
+    "4: in A, E is locked",
+    "5: walk N to C",
+    "6: walk E to D",
+    "7: walk S to B, the long way round"
+  ],
+  "observations": [
+    {"t": 0, "location_id": "A", "pose": {"x": 0, "y": 0, "heading": "N"}, "exits": ["E", "N"], "last_action": null, "last_outcome": null, "detections": []},
+    {"t": 1, "location_id": "B", "pose": {"x": 4, "y": 0, "heading": "E"}, "exits": ["N", "W"], "last_action": {"action": "MOVE_TO_ADJACENT_LOCATION", "direction": "E"}, "last_outcome": {"status": "success"}, "detections": []},
+    {"t": 2, "location_id": "B", "pose": {"x": 4, "y": 0, "heading": "E"}, "exits": ["N", "W"], "last_action": {"action": "MOVE_TO_ADJACENT_LOCATION", "direction": "W"}, "last_outcome": {"status": "failed", "reason": "door_locked"}, "detections": []},
+    {"t": 3, "location_id": "A", "pose": {"x": 0, "y": 0, "heading": "W"}, "exits": ["E", "N"], "last_action": {"action": "MOVE_TO_ADJACENT_LOCATION", "direction": "W"}, "last_outcome": {"status": "success"}, "detections": []},
+    {"t": 4, "location_id": "A", "pose": {"x": 0, "y": 0, "heading": "W"}, "exits": ["E", "N"], "last_action": {"action": "MOVE_TO_ADJACENT_LOCATION", "direction": "E"}, "last_outcome": {"status": "failed", "reason": "door_locked"}, "detections": []},
+    {"t": 5, "location_id": "C", "pose": {"x": 0, "y": 4, "heading": "N"}, "exits": ["E", "S"], "last_action": {"action": "MOVE_TO_ADJACENT_LOCATION", "direction": "N"}, "last_outcome": {"status": "success"}, "detections": []},
+    {"t": 6, "location_id": "D", "pose": {"x": 4, "y": 4, "heading": "E"}, "exits": ["S", "W"], "last_action": {"action": "MOVE_TO_ADJACENT_LOCATION", "direction": "E"}, "last_outcome": {"status": "success"}, "detections": []},
+    {"t": 7, "location_id": "B", "pose": {"x": 4, "y": 0, "heading": "S"}, "exits": ["N", "W"], "last_action": {"action": "MOVE_TO_ADJACENT_LOCATION", "direction": "S"}, "last_outcome": {"status": "success"}, "detections": []}
+  ],
+  "true_objects": {
+    "0": {},
+    "1": {},
+    "2": {},
+    "3": {},
+    "4": {},
+    "5": {},
+    "6": {},
+    "7": {}
+  },
+  "doors": [
+    {"step": 0, "room": "A", "direction": "E", "status": "unknown"},
+    {"step": 1, "room": "A", "direction": "E", "status": "open"},
+    {"step": 2, "room": "A", "direction": "E", "status": "blocked"},
+    {"step": 3, "room": "A", "direction": "E", "status": "open"},
+    {"step": 4, "room": "A", "direction": "E", "status": "blocked"},
+    {"step": 7, "room": "A", "direction": "E", "status": "blocked"},
+    {"step": 1, "room": "B", "direction": "W", "status": "open"},
+    {"step": 2, "room": "B", "direction": "W", "status": "blocked"},
+    {"step": 3, "room": "B", "direction": "W", "status": "open"},
+    {"step": 4, "room": "B", "direction": "W", "status": "blocked"},
+    {"step": 7, "room": "B", "direction": "W", "status": "blocked"},
+    {"step": 0, "room": "A", "direction": "N", "status": "unknown"},
+    {"step": 5, "room": "A", "direction": "N", "status": "open"},
+    {"step": 7, "room": "A", "direction": "N", "status": "open"},
+    {"step": 5, "room": "C", "direction": "S", "status": "open"},
+    {"step": 7, "room": "C", "direction": "S", "status": "open"},
+    {"step": 5, "room": "C", "direction": "E", "status": "unknown"},
+    {"step": 6, "room": "C", "direction": "E", "status": "open"},
+    {"step": 7, "room": "C", "direction": "E", "status": "open"},
+    {"step": 6, "room": "D", "direction": "W", "status": "open"},
+    {"step": 7, "room": "D", "direction": "W", "status": "open"},
+    {"step": 6, "room": "D", "direction": "S", "status": "unknown"},
+    {"step": 7, "room": "D", "direction": "S", "status": "open"},
+    {"step": 1, "room": "B", "direction": "N", "status": "unknown"},
+    {"step": 7, "room": "B", "direction": "N", "status": "open"}
+  ],
+  "queries": [
+    {"after_step": 1, "function": "shortest_known_route", "args": ["A", "B"], "kwargs": {}, "expected": {"route": ["A", "B"], "moves": 1}},
+    {"after_step": 2, "function": "shortest_known_route", "args": ["A", "B"], "kwargs": {}, "expected": {"status": "unknown", "route": null}},
+    {"after_step": 3, "function": "shortest_known_route", "args": ["A", "B"], "kwargs": {}, "expected": {"route": ["A", "B"], "moves": 1}},
+    {"after_step": 4, "function": "reachable_rooms", "args": ["A"], "kwargs": {}, "expected": {"status": "known", "rooms": []}},
+    {"after_step": 4, "function": "connection_between", "args": ["A", "B"], "kwargs": {}, "expected": {"status": "blocked", "history": [{"step": 0, "status": "unknown"}, {"step": 1, "status": "open"}, {"step": 2, "status": "blocked"}, {"step": 3, "status": "open"}, {"step": 4, "status": "blocked"}]}},
+    {"after_step": 7, "function": "shortest_known_route", "args": ["A", "B"], "kwargs": {}, "expected": {"route": ["A", "C", "D", "B"], "moves": 3}},
+    {"after_step": 7, "function": "reachable_rooms", "args": ["A"], "kwargs": {}, "expected": {"status": "known", "rooms": ["B", "C", "D"]}}
+  ]
+}

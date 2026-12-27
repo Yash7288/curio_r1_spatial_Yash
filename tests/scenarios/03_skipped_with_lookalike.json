@@ -1,0 +1,30 @@
+{
+  "checks": "A lookalike in another room is not mistaken for an object the camera skipped.",
+  "harder_than_kit": "The kit has no two objects with the same label and colour.",
+  "story": [
+    "0: in A, blue vase 1",
+    "1: vase 1 is skipped, but it is still there",
+    "2: walk E to B, blue vase 2",
+    "3: walk W to A, vase 1 in its old place",
+    "4: walk E to B, vase 2 in its old place"
+  ],
+  "observations": [
+    {"t": 0, "location_id": "A", "pose": {"x": 0, "y": 0, "heading": "N"}, "exits": ["E", "N"], "last_action": null, "last_outcome": null, "detections": [{"det_id": "d0", "label": "vase", "confidence": 0.9, "bearing_deg": -45.0, "distance_m": 1.41, "partially_visible": false, "attributes": {"color": "blue"}, "relations": []}]},
+    {"t": 1, "location_id": "A", "pose": {"x": 0, "y": 0, "heading": "N"}, "exits": ["E", "N"], "last_action": {"action": "EXPLORE"}, "last_outcome": {"status": "success", "glimpses": {"E": [], "N": []}}, "detections": []},
+    {"t": 2, "location_id": "B", "pose": {"x": 4, "y": 0, "heading": "E"}, "exits": ["N", "W"], "last_action": {"action": "MOVE_TO_ADJACENT_LOCATION", "direction": "E"}, "last_outcome": {"status": "success"}, "detections": [{"det_id": "d0", "label": "vase", "confidence": 0.9, "bearing_deg": 116.6, "distance_m": 1.12, "partially_visible": false, "attributes": {"color": "blue"}, "relations": []}]},
+    {"t": 3, "location_id": "A", "pose": {"x": 0, "y": 0, "heading": "W"}, "exits": ["E", "N"], "last_action": {"action": "MOVE_TO_ADJACENT_LOCATION", "direction": "W"}, "last_outcome": {"status": "success"}, "detections": [{"det_id": "d0", "label": "vase", "confidence": 0.9, "bearing_deg": -135.0, "distance_m": 1.41, "partially_visible": false, "attributes": {"color": "blue"}, "relations": []}]},
+    {"t": 4, "location_id": "B", "pose": {"x": 4, "y": 0, "heading": "E"}, "exits": ["N", "W"], "last_action": {"action": "MOVE_TO_ADJACENT_LOCATION", "direction": "E"}, "last_outcome": {"status": "success"}, "detections": [{"det_id": "d0", "label": "vase", "confidence": 0.9, "bearing_deg": 116.6, "distance_m": 1.12, "partially_visible": false, "attributes": {"color": "blue"}, "relations": []}]}
+  ],
+  "true_objects": {
+    "0": {"d0": "blue vase 1"},
+    "1": {},
+    "2": {"d0": "blue vase 2"},
+    "3": {"d0": "blue vase 1"},
+    "4": {"d0": "blue vase 2"}
+  },
+  "doors": [],
+  "queries": [
+    {"after_step": 4, "function": "last_seen", "args": ["vase"], "kwargs": {"color": "blue"}, "expected": {"room": "B", "step": 4, "other_matches": [{"room": "A", "step": 3}]}},
+    {"after_step": 4, "function": "get_spatial_context", "args": ["A"], "kwargs": {}, "expected": {"objects": [{"label": "vase"}], "missing_objects": []}}
+  ]
+}

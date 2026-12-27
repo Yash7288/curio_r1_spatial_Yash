@@ -1,0 +1,26 @@
+{
+  "checks": "When the evidence cannot say which of two cups moved, the model does not pick one.",
+  "harder_than_kit": "The kit has one cup, so there is never a choice.",
+  "story": [
+    "0: in A, red cups 1 and 2",
+    "1: walk E to B, empty",
+    "2: walk W to A, both cups are gone",
+    "3: walk E to B, one red cup. Nothing shows which one it is, so this detection is not scored."
+  ],
+  "observations": [
+    {"t": 0, "location_id": "A", "pose": {"x": 0, "y": 0, "heading": "N"}, "exits": ["E", "N"], "last_action": null, "last_outcome": null, "detections": [{"det_id": "d0", "label": "cup", "confidence": 0.9, "bearing_deg": 45.0, "distance_m": 1.41, "partially_visible": false, "attributes": {"color": "red"}, "relations": []}, {"det_id": "d1", "label": "cup", "confidence": 0.9, "bearing_deg": -45.0, "distance_m": 1.41, "partially_visible": false, "attributes": {"color": "red"}, "relations": []}]},
+    {"t": 1, "location_id": "B", "pose": {"x": 4, "y": 0, "heading": "E"}, "exits": ["N", "W"], "last_action": {"action": "MOVE_TO_ADJACENT_LOCATION", "direction": "E"}, "last_outcome": {"status": "success"}, "detections": []},
+    {"t": 2, "location_id": "A", "pose": {"x": 0, "y": 0, "heading": "W"}, "exits": ["E", "N"], "last_action": {"action": "MOVE_TO_ADJACENT_LOCATION", "direction": "W"}, "last_outcome": {"status": "success"}, "detections": []},
+    {"t": 3, "location_id": "B", "pose": {"x": 4, "y": 0, "heading": "E"}, "exits": ["N", "W"], "last_action": {"action": "MOVE_TO_ADJACENT_LOCATION", "direction": "E"}, "last_outcome": {"status": "success"}, "detections": [{"det_id": "d0", "label": "cup", "confidence": 0.9, "bearing_deg": 90.0, "distance_m": 1.0, "partially_visible": false, "attributes": {"color": "red"}, "relations": []}]}
+  ],
+  "true_objects": {
+    "0": {"d0": "red cup 1", "d1": "red cup 2"},
+    "1": {},
+    "2": {},
+    "3": {"d0": null}
+  },
+  "doors": [],
+  "queries": [
+    {"after_step": 3, "function": "last_seen", "args": ["cup"], "kwargs": {"color": "red"}, "expected": {"room": "B", "step": 3, "other_matches": [{"status": "contradicted", "room": "A", "step": 0}, {"status": "contradicted", "room": "A", "step": 0}]}}
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "checks": "Unvisited places are reported with the right reason, and locked ones are kept apart.",
+  "harder_than_kit": "The kit never has glimpsed, locked and untried doorways at the same time.",
+  "story": [
+    "0: in A, with doorways N, E and W",
+    "1: explore: a bed through N, a sofa through E, nothing large through W",
+    "2: N is locked",
+    "3: walk E to B, the sofa. B also has a doorway N that we have not looked through."
+  ],
+  "observations": [
+    {"t": 0, "location_id": "A", "pose": {"x": 0, "y": 0, "heading": "N"}, "exits": ["E", "N", "W"], "last_action": null, "last_outcome": null, "detections": []},
+    {"t": 1, "location_id": "A", "pose": {"x": 0, "y": 0, "heading": "N"}, "exits": ["E", "N", "W"], "last_action": {"action": "EXPLORE"}, "last_outcome": {"status": "success", "glimpses": {"N": ["bed"], "E": ["sofa"], "W": []}}, "detections": []},
+    {"t": 2, "location_id": "A", "pose": {"x": 0, "y": 0, "heading": "N"}, "exits": ["E", "N", "W"], "last_action": {"action": "MOVE_TO_ADJACENT_LOCATION", "direction": "N"}, "last_outcome": {"status": "failed", "reason": "door_locked"}, "detections": []},
+    {"t": 3, "location_id": "B", "pose": {"x": 4, "y": 0, "heading": "E"}, "exits": ["N", "W"], "last_action": {"action": "MOVE_TO_ADJACENT_LOCATION", "direction": "E"}, "last_outcome": {"status": "success"}, "detections": [{"det_id": "d0", "label": "sofa", "confidence": 0.9, "bearing_deg": 67.4, "distance_m": 1.3, "partially_visible": false, "attributes": {}, "relations": []}]}
+  ],
+  "true_objects": {
+    "0": {},
+    "1": {},
+    "2": {},
+    "3": {"d0": "sofa"}
+  },
+  "doors": [
+    {"step": 0, "room": "A", "direction": "N", "status": "unknown"},
+    {"step": 2, "room": "A", "direction": "N", "status": "blocked"},
+    {"step": 3, "room": "A", "direction": "N", "status": "blocked"},
+    {"step": 0, "room": "A", "direction": "E", "status": "unknown"},
+    {"step": 3, "room": "A", "direction": "E", "status": "open"},
+    {"step": 0, "room": "A", "direction": "W", "status": "unknown"},
+    {"step": 3, "room": "A", "direction": "W", "status": "unknown"},
+    {"step": 3, "room": "B", "direction": "W", "status": "open"},
+    {"step": 3, "room": "B", "direction": "N", "status": "unknown"}
+  ],
+  "queries": [
+    {"after_step": 3, "function": "promising_unexplored", "args": [], "kwargs": {}, "expected": {"status": "known", "places": [{"doorways": ["B:N"], "glimpsed": [], "moves": 1, "reason": {"contains": ["north", "B"]}}, {"doorways": ["A:W"], "glimpsed": [], "moves": 2, "reason": {"contains": ["west", "A", "step 1"]}}], "blocked": [{"doorways": ["A:N"], "glimpsed": ["bed"], "reason": {"contains": ["bed", "north", "blocked"]}}]}},
+    {"after_step": 3, "function": "get_spatial_context", "args": ["A"], "kwargs": {}, "expected": {"status": "known", "unknown_exits": ["W"], "neighbours": [{"direction": "N", "room": null, "status": "blocked"}, {"direction": "E", "room": "B", "status": "open"}, {"direction": "W", "room": null, "status": "unknown"}]}},
+    {"after_step": 3, "function": "unverified_connections", "args": [], "kwargs": {}, "expected": [{"sides": {"A": "N"}, "status": "blocked"}, {"sides": {"A": "W"}, "status": "unknown"}, {"sides": {"B": "N"}, "status": "unknown"}]},
+    {"after_step": 3, "function": "get_spatial_context", "args": ["D"], "kwargs": {}, "expected": {"status": "unknown", "objects": []}},
+    {"after_step": 3, "function": "shortest_known_route", "args": ["A", "D"], "kwargs": {}, "expected": {"status": "unknown", "route": null}},
+    {"after_step": 3, "function": "reachable_rooms", "args": ["A"], "kwargs": {}, "expected": {"status": "known", "rooms": ["B"]}}
+  ]
+}

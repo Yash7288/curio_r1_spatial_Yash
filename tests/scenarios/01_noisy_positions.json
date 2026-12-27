@@ -1,0 +1,60 @@
+{
+  "checks": "Objects and doorways survive noisy odometry and slightly wrong bearings and distances.",
+  "harder_than_kit": "One pose is 1.1 m off, and sightings of one object differ by up to 0.4 m. In the kit they never differ.",
+  "story": [
+    "0-1: in A, a blue vase",
+    "2: walk E to B",
+    "3: walk N to D",
+    "4: walk W to C, where the pose is 1.1 m wrong; a clock",
+    "   The A-C doorway has now been seen from both sides but never used.",
+    "5: walk S to A, the vase again",
+    "6: walk N to C, the clock again"
+  ],
+  "observations": [
+    {"t": 0, "location_id": "A", "pose": {"x": 0.2, "y": -0.3, "heading": "N"}, "exits": ["E", "N"], "last_action": null, "last_outcome": null, "detections": [{"det_id": "d0", "label": "vase", "confidence": 0.9, "bearing_deg": -45.0, "distance_m": 1.41, "partially_visible": false, "attributes": {"color": "blue"}, "relations": []}]},
+    {"t": 1, "location_id": "A", "pose": {"x": -0.1, "y": 0.2, "heading": "N"}, "exits": ["E", "N"], "last_action": {"action": "EXPLORE"}, "last_outcome": {"status": "success", "glimpses": {"E": [], "N": []}}, "detections": [{"det_id": "d0", "label": "vase", "confidence": 0.9, "bearing_deg": -51.2, "distance_m": 1.44, "partially_visible": false, "attributes": {"color": "blue"}, "relations": []}]},
+    {"t": 2, "location_id": "B", "pose": {"x": 4.3, "y": -0.2, "heading": "E"}, "exits": ["N", "W"], "last_action": {"action": "MOVE_TO_ADJACENT_LOCATION", "direction": "E"}, "last_outcome": {"status": "success"}, "detections": []},
+    {"t": 3, "location_id": "D", "pose": {"x": 3.6, "y": 4.4, "heading": "N"}, "exits": ["S", "W"], "last_action": {"action": "MOVE_TO_ADJACENT_LOCATION", "direction": "N"}, "last_outcome": {"status": "success"}, "detections": []},
+    {"t": 4, "location_id": "C", "pose": {"x": 1.1, "y": 4.3, "heading": "W"}, "exits": ["E", "S"], "last_action": {"action": "MOVE_TO_ADJACENT_LOCATION", "direction": "W"}, "last_outcome": {"status": "success"}, "detections": [{"det_id": "d0", "label": "clock", "confidence": 0.9, "bearing_deg": -26.6, "distance_m": 1.12, "partially_visible": false, "attributes": {}, "relations": []}]},
+    {"t": 5, "location_id": "A", "pose": {"x": 0.3, "y": 0.1, "heading": "S"}, "exits": ["E", "N"], "last_action": {"action": "MOVE_TO_ADJACENT_LOCATION", "direction": "S"}, "last_outcome": {"status": "success"}, "detections": [{"det_id": "d0", "label": "vase", "confidence": 0.9, "bearing_deg": 143.5, "distance_m": 1.43, "partially_visible": false, "attributes": {"color": "blue"}, "relations": []}]},
+    {"t": 6, "location_id": "C", "pose": {"x": -0.2, "y": 3.7, "heading": "N"}, "exits": ["E", "S"], "last_action": {"action": "MOVE_TO_ADJACENT_LOCATION", "direction": "N"}, "last_outcome": {"status": "success"}, "detections": [{"det_id": "d0", "label": "clock", "confidence": 0.9, "bearing_deg": 54.2, "distance_m": 1.11, "partially_visible": false, "attributes": {}, "relations": []}]}
+  ],
+  "true_objects": {
+    "0": {"d0": "blue vase"},
+    "1": {"d0": "blue vase"},
+    "2": {},
+    "3": {},
+    "4": {"d0": "clock"},
+    "5": {"d0": "blue vase"},
+    "6": {"d0": "clock"}
+  },
+  "doors": [
+    {"step": 0, "room": "A", "direction": "E", "status": "unknown"},
+    {"step": 2, "room": "A", "direction": "E", "status": "open"},
+    {"step": 6, "room": "A", "direction": "E", "status": "open"},
+    {"step": 2, "room": "B", "direction": "W", "status": "open"},
+    {"step": 6, "room": "B", "direction": "W", "status": "open"},
+    {"step": 2, "room": "B", "direction": "N", "status": "unknown"},
+    {"step": 3, "room": "B", "direction": "N", "status": "open"},
+    {"step": 6, "room": "B", "direction": "N", "status": "open"},
+    {"step": 3, "room": "D", "direction": "S", "status": "open"},
+    {"step": 6, "room": "D", "direction": "S", "status": "open"},
+    {"step": 3, "room": "D", "direction": "W", "status": "unknown"},
+    {"step": 4, "room": "D", "direction": "W", "status": "open"},
+    {"step": 6, "room": "D", "direction": "W", "status": "open"},
+    {"step": 4, "room": "C", "direction": "E", "status": "open"},
+    {"step": 6, "room": "C", "direction": "E", "status": "open"},
+    {"step": 0, "room": "A", "direction": "N", "status": "unknown"},
+    {"step": 5, "room": "A", "direction": "N", "status": "open"},
+    {"step": 6, "room": "A", "direction": "N", "status": "open"},
+    {"step": 4, "room": "C", "direction": "S", "status": "unknown"},
+    {"step": 5, "room": "C", "direction": "S", "status": "open"},
+    {"step": 6, "room": "C", "direction": "S", "status": "open"}
+  ],
+  "queries": [
+    {"after_step": 4, "function": "connection_between", "args": ["A", "C"], "kwargs": {}, "expected": {"status": "unknown", "link": "inferred"}},
+    {"after_step": 4, "function": "shortest_known_route", "args": ["A", "C"], "kwargs": {}, "expected": {"route": ["A", "B", "D", "C"], "moves": 3}},
+    {"after_step": 6, "function": "shortest_known_route", "args": ["A", "C"], "kwargs": {}, "expected": {"route": ["A", "C"], "moves": 1}},
+    {"after_step": 6, "function": "last_seen", "args": ["vase"], "kwargs": {"color": "blue"}, "expected": {"room": "A", "step": 5, "other_matches": []}}
+  ]
+}
