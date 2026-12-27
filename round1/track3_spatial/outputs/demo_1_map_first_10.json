@@ -1,0 +1,805 @@
+{
+  "demo": "1_map_first_10",
+  "input": "observations 0-9",
+  "output": {
+    "rooms": {
+      "R0": {
+        "xy": [
+          -0.08000000000000002,
+          0.03
+        ],
+        "times_observed": 2,
+        "first_seen_step": 0,
+        "last_seen_step": 1
+      },
+      "R1": {
+        "xy": [
+          0.165,
+          4.255
+        ],
+        "times_observed": 2,
+        "first_seen_step": 2,
+        "last_seen_step": 3
+      },
+      "R2": {
+        "xy": [
+          4.105,
+          3.8600000000000003
+        ],
+        "times_observed": 2,
+        "first_seen_step": 4,
+        "last_seen_step": 5
+      },
+      "R4": {
+        "xy": [
+          3.9749999999999996,
+          7.75
+        ],
+        "times_observed": 2,
+        "first_seen_step": 6,
+        "last_seen_step": 7
+      },
+      "R5": {
+        "xy": [
+          -0.13,
+          8.1
+        ],
+        "times_observed": 2,
+        "first_seen_step": 8,
+        "last_seen_step": 9
+      }
+    },
+    "doorways": {
+      "R0:N": {
+        "id": "R0:N",
+        "sides": {
+          "R0": "N",
+          "R1": "S"
+        },
+        "link": "known",
+        "status": "open",
+        "history": [
+          {
+            "step": 0,
+            "status": "unknown",
+            "event": "seen",
+            "room": "R0"
+          },
+          {
+            "step": 2,
+            "status": "open",
+            "event": "walked",
+            "room": "R0"
+          }
+        ]
+      },
+      "R1:E": {
+        "id": "R1:E",
+        "sides": {
+          "R1": "E",
+          "R2": "W"
+        },
+        "link": "known",
+        "status": "open",
+        "history": [
+          {
+            "step": 2,
+            "status": "unknown",
+            "event": "seen",
+            "room": "R1"
+          },
+          {
+            "step": 4,
+            "status": "open",
+            "event": "walked",
+            "room": "R1"
+          }
+        ]
+      },
+      "R1:N": {
+        "id": "R1:N",
+        "sides": {
+          "R1": "N",
+          "R5": "S"
+        },
+        "link": "inferred",
+        "status": "unknown",
+        "history": [
+          {
+            "step": 2,
+            "status": "unknown",
+            "event": "seen",
+            "room": "R1"
+          },
+          {
+            "step": 8,
+            "status": "unknown",
+            "event": "seen",
+            "room": "R5"
+          }
+        ]
+      },
+      "R1:W": {
+        "id": "R1:W",
+        "sides": {
+          "R1": "W"
+        },
+        "link": "unknown",
+        "status": "unknown",
+        "history": [
+          {
+            "step": 2,
+            "status": "unknown",
+            "event": "seen",
+            "room": "R1"
+          }
+        ]
+      },
+      "R2:N": {
+        "id": "R2:N",
+        "sides": {
+          "R2": "N",
+          "R4": "S"
+        },
+        "link": "known",
+        "status": "open",
+        "history": [
+          {
+            "step": 4,
+            "status": "unknown",
+            "event": "seen",
+            "room": "R2"
+          },
+          {
+            "step": 6,
+            "status": "open",
+            "event": "walked",
+            "room": "R2"
+          }
+        ]
+      },
+      "R4:W": {
+        "id": "R4:W",
+        "sides": {
+          "R4": "W",
+          "R5": "E"
+        },
+        "link": "known",
+        "status": "open",
+        "history": [
+          {
+            "step": 6,
+            "status": "unknown",
+            "event": "seen",
+            "room": "R4"
+          },
+          {
+            "step": 8,
+            "status": "open",
+            "event": "walked",
+            "room": "R4"
+          }
+        ]
+      }
+    },
+    "objects": {
+      "mat_1": {
+        "id": "mat_1",
+        "label": "mat",
+        "location": "R0",
+        "offset": [
+          3.6739403974420595e-17,
+          0.6
+        ],
+        "state": {
+          "partially_visible": false,
+          "attributes": {}
+        },
+        "relations": [],
+        "confidence": 0.81,
+        "first_seen_step": 0,
+        "last_seen_step": 1,
+        "status": "known",
+        "history": [
+          {
+            "step": 0,
+            "room": "R0",
+            "offset": [
+              3.6739403974420595e-17,
+              0.6
+            ],
+            "partially_visible": false,
+            "attributes": {},
+            "relations": [],
+            "confidence": 0.86
+          },
+          {
+            "step": 1,
+            "room": "R0",
+            "offset": [
+              3.6739403974420595e-17,
+              0.6
+            ],
+            "partially_visible": false,
+            "attributes": {},
+            "relations": [],
+            "confidence": 0.81
+          }
+        ],
+        "xy": [
+          -0.07999999999999997,
+          0.63
+        ]
+      },
+      "plant_1": {
+        "id": "plant_1",
+        "label": "plant",
+        "location": "R1",
+        "offset": [
+          1.0014527452600923,
+          0.5014901783794221
+        ],
+        "state": {
+          "partially_visible": false,
+          "attributes": {
+            "color": "green"
+          }
+        },
+        "relations": [],
+        "confidence": 0.88,
+        "first_seen_step": 2,
+        "last_seen_step": 3,
+        "status": "known",
+        "history": [
+          {
+            "step": 2,
+            "room": "R1",
+            "offset": [
+              1.0014527452600923,
+              0.5014901783794221
+            ],
+            "partially_visible": false,
+            "attributes": {
+              "color": "green"
+            },
+            "relations": [],
+            "confidence": 0.84
+          },
+          {
+            "step": 3,
+            "room": "R1",
+            "offset": [
+              1.0014527452600923,
+              0.5014901783794221
+            ],
+            "partially_visible": false,
+            "attributes": {
+              "color": "green"
+            },
+            "relations": [],
+            "confidence": 0.88
+          }
+        ],
+        "xy": [
+          1.1664527452600923,
+          4.756490178379422
+        ]
+      },
+      "coffee_table_1": {
+        "id": "coffee_table_1",
+        "label": "coffee_table",
+        "location": "R2",
+        "offset": [
+          1.8369701987210297e-17,
+          0.3
+        ],
+        "state": {
+          "partially_visible": false,
+          "attributes": {}
+        },
+        "relations": [],
+        "confidence": 0.93,
+        "first_seen_step": 4,
+        "last_seen_step": 5,
+        "status": "known",
+        "history": [
+          {
+            "step": 4,
+            "room": "R2",
+            "offset": [
+              1.8369701987210297e-17,
+              0.3
+            ],
+            "partially_visible": false,
+            "attributes": {},
+            "relations": [],
+            "confidence": 0.91
+          },
+          {
+            "step": 5,
+            "room": "R2",
+            "offset": [
+              1.8369701987210297e-17,
+              0.3
+            ],
+            "partially_visible": false,
+            "attributes": {},
+            "relations": [],
+            "confidence": 0.93
+          }
+        ],
+        "xy": [
+          4.105,
+          4.16
+        ]
+      },
+      "remote_1": {
+        "id": "remote_1",
+        "label": "remote",
+        "location": "R2",
+        "offset": [
+          0.1010076918230728,
+          0.3036403237262389
+        ],
+        "state": {
+          "partially_visible": false,
+          "attributes": {}
+        },
+        "relations": [
+          {
+            "type": "on",
+            "target": "coffee_table_1"
+          }
+        ],
+        "confidence": 0.91,
+        "first_seen_step": 4,
+        "last_seen_step": 5,
+        "status": "known",
+        "history": [
+          {
+            "step": 4,
+            "room": "R2",
+            "offset": [
+              0.1010076918230728,
+              0.3036403237262389
+            ],
+            "partially_visible": false,
+            "attributes": {},
+            "relations": [
+              {
+                "type": "on",
+                "target": "coffee_table_1"
+              }
+            ],
+            "confidence": 0.83
+          },
+          {
+            "step": 5,
+            "room": "R2",
+            "offset": [
+              0.1010076918230728,
+              0.3036403237262389
+            ],
+            "partially_visible": false,
+            "attributes": {},
+            "relations": [
+              {
+                "type": "on",
+                "target": "coffee_table_1"
+              }
+            ],
+            "confidence": 0.91
+          }
+        ],
+        "xy": [
+          4.206007691823073,
+          4.16364032372624
+        ]
+      },
+      "sofa_1": {
+        "id": "sofa_1",
+        "label": "sofa",
+        "location": "R2",
+        "offset": [
+          0.49958391945774483,
+          1.2001732822468751
+        ],
+        "state": {
+          "partially_visible": false,
+          "attributes": {}
+        },
+        "relations": [],
+        "confidence": 0.81,
+        "first_seen_step": 4,
+        "last_seen_step": 5,
+        "status": "known",
+        "history": [
+          {
+            "step": 4,
+            "room": "R2",
+            "offset": [
+              0.49958391945774483,
+              1.2001732822468751
+            ],
+            "partially_visible": false,
+            "attributes": {},
+            "relations": [],
+            "confidence": 0.91
+          },
+          {
+            "step": 5,
+            "room": "R2",
+            "offset": [
+              0.49958391945774483,
+              1.2001732822468751
+            ],
+            "partially_visible": false,
+            "attributes": {},
+            "relations": [],
+            "confidence": 0.81
+          }
+        ],
+        "xy": [
+          4.604583919457745,
+          5.0601732822468755
+        ]
+      },
+      "chair_1": {
+        "id": "chair_1",
+        "label": "chair",
+        "location": "R4",
+        "offset": [
+          0.0,
+          0.0
+        ],
+        "state": {
+          "partially_visible": false,
+          "attributes": {}
+        },
+        "relations": [],
+        "confidence": 0.92,
+        "first_seen_step": 6,
+        "last_seen_step": 7,
+        "status": "known",
+        "history": [
+          {
+            "step": 6,
+            "room": "R4",
+            "offset": [
+              0.0,
+              0.0
+            ],
+            "partially_visible": false,
+            "attributes": {},
+            "relations": [],
+            "confidence": 0.85
+          },
+          {
+            "step": 7,
+            "room": "R4",
+            "offset": [
+              0.0,
+              0.0
+            ],
+            "partially_visible": false,
+            "attributes": {},
+            "relations": [],
+            "confidence": 0.92
+          }
+        ],
+        "xy": [
+          3.9749999999999996,
+          7.75
+        ]
+      },
+      "cup_1": {
+        "id": "cup_1",
+        "label": "cup",
+        "location": "R4",
+        "offset": [
+          -0.19837595439172756,
+          0.795642495546317
+        ],
+        "state": {
+          "partially_visible": false,
+          "attributes": {
+            "color": "red"
+          }
+        },
+        "relations": [
+          {
+            "type": "on",
+            "target": "dining_table_1"
+          },
+          {
+            "type": "next_to",
+            "target": "saucer_1"
+          }
+        ],
+        "confidence": 0.96,
+        "first_seen_step": 6,
+        "last_seen_step": 7,
+        "status": "known",
+        "history": [
+          {
+            "step": 6,
+            "room": "R4",
+            "offset": [
+              -0.19837595439172756,
+              0.795642495546317
+            ],
+            "partially_visible": false,
+            "attributes": {
+              "color": "red"
+            },
+            "relations": [
+              {
+                "type": "on",
+                "target": "dining_table_1"
+              },
+              {
+                "type": "next_to",
+                "target": "saucer_1"
+              }
+            ],
+            "confidence": 0.81
+          },
+          {
+            "step": 7,
+            "room": "R4",
+            "offset": [
+              -0.19837595439172756,
+              0.795642495546317
+            ],
+            "partially_visible": false,
+            "attributes": {
+              "color": "red"
+            },
+            "relations": [
+              {
+                "type": "on",
+                "target": "dining_table_1"
+              },
+              {
+                "type": "next_to",
+                "target": "saucer_1"
+              }
+            ],
+            "confidence": 0.96
+          }
+        ],
+        "xy": [
+          3.7766240456082723,
+          8.545642495546318
+        ]
+      },
+      "saucer_1": {
+        "id": "saucer_1",
+        "label": "saucer",
+        "location": "R4",
+        "offset": [
+          0.19837595439172748,
+          0.795642495546317
+        ],
+        "state": {
+          "partially_visible": false,
+          "attributes": {
+            "color": "white"
+          }
+        },
+        "relations": [
+          {
+            "type": "on",
+            "target": "dining_table_1"
+          },
+          {
+            "type": "next_to",
+            "target": "cup_1"
+          }
+        ],
+        "confidence": 0.87,
+        "first_seen_step": 6,
+        "last_seen_step": 7,
+        "status": "known",
+        "history": [
+          {
+            "step": 6,
+            "room": "R4",
+            "offset": [
+              0.19837595439172748,
+              0.795642495546317
+            ],
+            "partially_visible": false,
+            "attributes": {
+              "color": "white"
+            },
+            "relations": [
+              {
+                "type": "on",
+                "target": "dining_table_1"
+              },
+              {
+                "type": "next_to",
+                "target": "cup_1"
+              }
+            ],
+            "confidence": 0.95
+          },
+          {
+            "step": 7,
+            "room": "R4",
+            "offset": [
+              0.19837595439172748,
+              0.795642495546317
+            ],
+            "partially_visible": false,
+            "attributes": {
+              "color": "white"
+            },
+            "relations": [
+              {
+                "type": "on",
+                "target": "dining_table_1"
+              },
+              {
+                "type": "next_to",
+                "target": "cup_1"
+              }
+            ],
+            "confidence": 0.87
+          }
+        ],
+        "xy": [
+          4.1733759543917275,
+          8.545642495546318
+        ]
+      },
+      "dining_table_1": {
+        "id": "dining_table_1",
+        "label": "dining_table",
+        "location": "R4",
+        "offset": [
+          4.898587196589413e-17,
+          0.8
+        ],
+        "state": {
+          "partially_visible": false,
+          "attributes": {}
+        },
+        "relations": [],
+        "confidence": 0.94,
+        "first_seen_step": 6,
+        "last_seen_step": 7,
+        "status": "known",
+        "history": [
+          {
+            "step": 6,
+            "room": "R4",
+            "offset": [
+              4.898587196589413e-17,
+              0.8
+            ],
+            "partially_visible": false,
+            "attributes": {},
+            "relations": [],
+            "confidence": 0.88
+          },
+          {
+            "step": 7,
+            "room": "R4",
+            "offset": [
+              4.898587196589413e-17,
+              0.8
+            ],
+            "partially_visible": false,
+            "attributes": {},
+            "relations": [],
+            "confidence": 0.94
+          }
+        ],
+        "xy": [
+          3.9749999999999996,
+          8.55
+        ]
+      },
+      "bed_1": {
+        "id": "bed_1",
+        "label": "bed",
+        "location": "R5",
+        "offset": [
+          6.123233995736766e-17,
+          1.0
+        ],
+        "state": {
+          "partially_visible": false,
+          "attributes": {}
+        },
+        "relations": [],
+        "confidence": 0.96,
+        "first_seen_step": 8,
+        "last_seen_step": 9,
+        "status": "known",
+        "history": [
+          {
+            "step": 8,
+            "room": "R5",
+            "offset": [
+              6.123233995736766e-17,
+              1.0
+            ],
+            "partially_visible": false,
+            "attributes": {},
+            "relations": [],
+            "confidence": 0.95
+          },
+          {
+            "step": 9,
+            "room": "R5",
+            "offset": [
+              6.123233995736766e-17,
+              1.0
+            ],
+            "partially_visible": false,
+            "attributes": {},
+            "relations": [],
+            "confidence": 0.96
+          }
+        ],
+        "xy": [
+          -0.12999999999999995,
+          9.1
+        ]
+      },
+      "lamp_1": {
+        "id": "lamp_1",
+        "label": "lamp",
+        "location": "R5",
+        "offset": [
+          -1.2020815280171306,
+          1.2020815280171309
+        ],
+        "state": {
+          "partially_visible": false,
+          "attributes": {}
+        },
+        "relations": [],
+        "confidence": 0.87,
+        "first_seen_step": 8,
+        "last_seen_step": 9,
+        "status": "known",
+        "history": [
+          {
+            "step": 8,
+            "room": "R5",
+            "offset": [
+              -1.2020815280171306,
+              1.2020815280171309
+            ],
+            "partially_visible": false,
+            "attributes": {},
+            "relations": [],
+            "confidence": 0.82
+          },
+          {
+            "step": 9,
+            "room": "R5",
+            "offset": [
+              -1.2020815280171306,
+              1.2020815280171309
+            ],
+            "partially_visible": false,
+            "attributes": {},
+            "relations": [],
+            "confidence": 0.87
+          }
+        ],
+        "xy": [
+          -1.3320815280171305,
+          9.30208152801713
+        ]
+      }
+    }
+  },
+  "status": "ok",
+  "note": ""
+}

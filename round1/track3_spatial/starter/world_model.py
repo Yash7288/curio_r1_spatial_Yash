@@ -15,6 +15,7 @@ OPPOSITE = {"N": "S", "S": "N", "E": "W", "W": "E"}
 OFFSET = {"N": (0, 1), "E": (1, 0), "S": (0, -1), "W": (-1, 0)}
 ROOM_SIZE_M = 4.0  # every room is 4 m x 4 m (CELL_M in curio_env/env.py)
 MATCH_TOLERANCE_M = 1.0  # how far noisy odometry may be from the expected spot
+OBJECT_MATCH_M = 0.5  # how far apart two sightings of one object may be
 
 
 def to_world_xy(pose, bearing_deg, distance_m):
@@ -33,10 +34,17 @@ def exit_directions(observation):
     return [e["direction"] if isinstance(e, dict) else e for e in observation["exits"]]
 
 
+def room_offset(pose, detection):
+    """Metres from the room centre. The agent stands there, so pose noise is left out."""
+    centre = {"x": 0.0, "y": 0.0, "heading": pose["heading"]}
+    return list(to_world_xy(centre, detection["bearing_deg"], detection["distance_m"]))
+
+
 class WorldModel:
     def __init__(self):
         self.rooms = {}  # room id -> {"xy", "times_observed", "first_seen_step", "last_seen_step"}
         self.doorways = {}  # doorway id -> one record, shared by the rooms on both sides
+        self.objects = {}  # object id -> one record per real object
         self.current_room = None
         self.snapshots = {}  # step -> copy of get_map(), handy for before/after demos
 
@@ -48,6 +56,7 @@ class WorldModel:
         self._update_from_move(observation, step)
         for direction in exit_directions(observation):
             self._see_doorway(room, direction, step)
+        self._update_objects(observation, step)
         self.current_room = room
 
     def get_spatial_context(self, location):
@@ -56,7 +65,12 @@ class WorldModel:
 
     def get_map(self):
         """A copy, so callers cannot change our beliefs by accident."""
-        return copy.deepcopy({"rooms": self.rooms, "doorways": self.doorways})
+        world = copy.deepcopy({"rooms": self.rooms, "doorways": self.doorways,
+                               "objects": self.objects})
+        for record in world["objects"].values():
+            room_x, room_y = self.rooms[record["location"]]["xy"]
+            record["xy"] = [room_x + record["offset"][0], room_y + record["offset"][1]]
+        return world
 
     # ---------------------------------------------------------- rooms and doorways
     def _update_room(self, room, pose, step):
@@ -135,6 +149,78 @@ class WorldModel:
         """Change the current belief and keep every earlier one in the history."""
         doorway["status"] = status
         doorway["history"].append({"step": step, "status": status, "event": event, "room": room})
+
+    # ---------------------------------------------------------- objects
+    def _update_objects(self, observation, step):
+        """First give every detection a permanent ID, then translate the relations."""
+        room = observation["location_id"]
+        detections = observation.get("detections", [])
+        offsets = {d["det_id"]: room_offset(observation["pose"], d) for d in detections}
+        ids = self._match_detections(room, detections, offsets)
+        for detection in detections:
+            det_id = detection["det_id"]
+            if det_id not in ids:
+                ids[det_id] = self._new_object(room, detection, offsets[det_id], step)
+        for detection in detections:
+            det_id = detection["det_id"]
+            relations = self._translate_relations(detection, ids)
+            self._record_sighting(self.objects[ids[det_id]], room, detection,
+                                  offsets[det_id], relations, step)
+
+    def _match_detections(self, room, detections, offsets):
+        """Pair detections with known objects, closest first. Returns det_id -> object id."""
+        pairs = []
+        for detection in detections:
+            offset = offsets[detection["det_id"]]
+            for record in self.objects.values():
+                if self._could_match(record, room, detection, offset):
+                    distance = math.dist(offset, record["offset"])
+                    pairs.append((distance, detection["det_id"], record["id"]))
+        ids = {}
+        for _, det_id, object_id in sorted(pairs):
+            if det_id not in ids and object_id not in ids.values():
+                ids[det_id] = object_id
+        return ids
+
+    def _could_match(self, record, room, detection, offset):
+        """Same label, same room, no colour conflict, and close enough."""
+        old_colour = record["state"]["attributes"].get("color")
+        new_colour = detection["attributes"].get("color")
+        colours_agree = old_colour is None or new_colour is None or old_colour == new_colour
+        return (record["label"] == detection["label"] and record["location"] == room
+                and colours_agree and math.dist(offset, record["offset"]) <= OBJECT_MATCH_M)
+
+    def _new_object(self, room, detection, offset, step):
+        """Make an empty record. _record_sighting fills in what was seen."""
+        label = detection["label"]
+        number = 1 + sum(record["label"] == label for record in self.objects.values())
+        object_id = f"{label}_{number}"
+        self.objects[object_id] = {
+            "id": object_id, "label": label, "location": room, "offset": offset,
+            "state": {"partially_visible": False, "attributes": {}}, "relations": [],
+            "confidence": 0.0, "first_seen_step": step, "last_seen_step": step,
+            "status": "known", "history": []}
+        return object_id
+
+    def _translate_relations(self, detection, ids):
+        """Swap each det_id target for a permanent ID. Skip targets we did not detect."""
+        return [{"type": relation["type"], "target": ids[relation["target"]]}
+                for relation in detection["relations"] if relation["target"] in ids]
+
+    def _record_sighting(self, record, room, detection, offset, relations, step):
+        """Update the belief. A hidden object keeps the colour and relations we already knew."""
+        hidden = detection["partially_visible"]
+        record["offset"] = offset
+        record["state"]["partially_visible"] = hidden
+        record["state"]["attributes"].update(detection["attributes"])
+        if not hidden:
+            record["relations"] = relations
+        record["confidence"] = detection["confidence"]
+        record["last_seen_step"] = step
+        record["history"].append({
+            "step": step, "room": room, "offset": offset, "partially_visible": hidden,
+            "attributes": dict(detection["attributes"]), "relations": relations,
+            "confidence": detection["confidence"]})
 
     # ---------------------------------------------------------- reasoning queries
     def relation_between(self, obj_a, obj_b):

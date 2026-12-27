@@ -1,0 +1,47 @@
+{
+  "demo": "1b_unverified_after_10",
+  "input": "after observations 0-9",
+  "output": [
+    {
+      "id": "R1:N",
+      "sides": {
+        "R1": "N",
+        "R5": "S"
+      },
+      "link": "inferred",
+      "status": "unknown",
+      "history": [
+        {
+          "step": 2,
+          "status": "unknown",
+          "event": "seen",
+          "room": "R1"
+        },
+        {
+          "step": 8,
+          "status": "unknown",
+          "event": "seen",
+          "room": "R5"
+        }
+      ]
+    },
+    {
+      "id": "R1:W",
+      "sides": {
+        "R1": "W"
+      },
+      "link": "unknown",
+      "status": "unknown",
+      "history": [
+        {
+          "step": 2,
+          "status": "unknown",
+          "event": "seen",
+          "room": "R1"
+        }
+      ]
+    }
+  ],
+  "status": "ok",
+  "note": ""
+}

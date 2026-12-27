@@ -1,0 +1,29 @@
+{
+  "demo": "3_connection",
+  "input": "R2 vs R4",
+  "output": {
+    "id": "R2:N",
+    "sides": {
+      "R2": "N",
+      "R4": "S"
+    },
+    "link": "known",
+    "status": "open",
+    "history": [
+      {
+        "step": 4,
+        "status": "unknown",
+        "event": "seen",
+        "room": "R2"
+      },
+      {
+        "step": 6,
+        "status": "open",
+        "event": "walked",
+        "room": "R2"
+      }
+    ]
+  },
+  "status": "ok",
+  "note": ""
+}
