@@ -84,4 +84,5 @@ Nothing was renamed or removed. I added fields:
 
 ## Not included
 
-- Screen recording. The raw agent logs are in `agent/logs/`.
+- Screen recording, and the Claude app chat log. The Claude Code logs are in `agent/logs/`, with
+  personal details replaced by `[REDACTED]`.

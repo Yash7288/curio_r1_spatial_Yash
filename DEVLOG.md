@@ -18,3 +18,8 @@
 - At night: drew the first and final maps, then ran 11 scenarios of my own. No matching errors on the
   supplied data (0/51), 5/53 on mine. Turning colour off raised that to 7/53. 65 tests pass.
 - Next: write-up, README, setup file, logs and submission.
+
+## 2026-12-28
+- Did: finished the write-up, setup file and Claude Code logs.
+- Broke / got stuck on: nothing new in the code. I left the known failures unfixed and reported them.
+- Next: check a fresh clone, then submit.
